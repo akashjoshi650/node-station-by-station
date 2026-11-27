@@ -1,0 +1,189 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What a database is, and why apps don't just save data in files</li>
+<li>Tables, rows, columns and keys, explained with a spreadsheet</li>
+<li>Your first queries: SELECT, WHERE, ORDER BY, LIMIT</li>
+<li>Filters: AND/OR, LIKE, IN, BETWEEN, IS NULL</li>
+<li>A real SQL database running in this page, so you can practise right now</li>
+</ul>
+</div>
+<h2 id="sql-from-zero--why-do-we-need-a-database">Why do we need a database?</h2>
+<p>Your REST API from station 14 stored notes in an array. Restart the server and they're gone. Even saving them to a JSON file breaks down fast: two users writing at once corrupt the file, and finding "all notes by user 7 from last week" means reading the whole file every time.</p>
+<p>A <strong>database</strong> is a program built to store data <strong>safely</strong>, <strong>find it fast</strong>, and let <strong>many users</strong> read and write at once without breaking anything.</p>
+<p><strong>SQL</strong> (Structured Query Language, said "ess-queue-ell" or "sequel") is the language you use to talk to <strong>relational databases</strong>: MySQL, PostgreSQL, SQLite, SQL Server, Oracle. Learn it once, and it works almost the same everywhere.</p>
+<div class="box analogy">
+<p class="box-t">A database is a very strict spreadsheet</p>
+<ul>
+<li>A <strong>table</strong> is one sheet: <code>users</code>, <code>notes</code>, <code>orders</code>.</li>
+<li>A <strong>column</strong> is a heading with a fixed type: <code>email</code> is always text, <code>age</code> is always a number.</li>
+<li>A <strong>row</strong> is one record: one user, one note.</li>
+<li>A <strong>primary key</strong> is a column (usually <code>id</code>) whose value is unique for each row, like a roll number in a class.</li>
+</ul>
+<p>Unlike a spreadsheet, the database <strong>refuses</strong> bad data: text in a number column, a duplicate email, a note for a user that doesn't exist.</p>
+</div>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" width="680" height="270"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="70" y="60" width="70" height="44" rx="0" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="105.0" y="79.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#7c2d12">id</text><text x="105.0" y="95.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#7c2d12" opacity="0.85">INT</text><rect x="70" y="104" width="70" height="36" rx="0" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="105.0" y="126.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#7c2d12">1</text><rect x="70" y="140" width="70" height="36" rx="0" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="105.0" y="162.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#7c2d12">2</text><rect x="70" y="176" width="70" height="36" rx="0" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="105.0" y="198.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#7c2d12">3</text><rect x="140" y="60" width="130" height="44" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="205.0" y="79.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#ffffff">name</text><text x="205.0" y="95.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#ffffff" opacity="0.85">VARCHAR</text><rect x="140" y="104" width="130" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="205.0" y="126.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Asha</text><rect x="140" y="140" width="130" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="205.0" y="162.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Ravi</text><rect x="140" y="176" width="130" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="205.0" y="198.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Meera</text><rect x="270" y="60" width="210" height="44" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="375.0" y="79.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#ffffff">email</text><text x="375.0" y="95.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#ffffff" opacity="0.85">VARCHAR · UNIQUE</text><rect x="270" y="104" width="210" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="375.0" y="126.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">asha@example.com</text><rect x="270" y="140" width="210" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="375.0" y="162.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">ravi@example.com</text><rect x="270" y="176" width="210" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="375.0" y="198.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">meera@example.com</text><rect x="480" y="60" width="120" height="44" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="540.0" y="79.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#ffffff">city</text><text x="540.0" y="95.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#ffffff" opacity="0.85">VARCHAR</text><rect x="480" y="104" width="120" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="540.0" y="126.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Delhi</text><rect x="480" y="140" width="120" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="540.0" y="162.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Mumbai</text><rect x="480" y="176" width="120" height="36" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="540.0" y="198.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#1e293b">NULL</text><text xml:space="preserve" x="335" y="30" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#1e293b">table: users</text><rect x="64" y="137" width="536" height="42" rx="10" fill="none" stroke="#087ea4" stroke-width="1.3" stroke-dasharray="6 5"/><text xml:space="preserve" x="610" y="162" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#087ea4">← a row</text><text xml:space="preserve" x="105" y="234" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#f97316">↑ primary key</text><text xml:space="preserve" x="375" y="234" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#475569">↑ a column (name + type)</text><text xml:space="preserve" x="540" y="234" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#64748b">↑ NULL = no value</text></svg></div><figcaption>A table: columns have names and types, each row is one record, and the primary key identifies each row.</figcaption></figure>
+
+<h2 id="sql-from-zero--the-practice-database">The practice database</h2>
+<p>The playground below is a <strong>real SQL database</strong> (SQLite) running inside your browser. Nothing to install. It already has these tables:</p>
+<ul>
+<li><code>users</code> (id, name, email, city, age, created_at)</li>
+<li><code>notes</code> (id, user_id, title, pinned, created_at)</li>
+<li><code>products</code> (id, name, category, price, stock)</li>
+</ul>
+<p>Click a sample query or type your own and press <strong>Run</strong> (or Ctrl+Enter). You can't break anything: <strong>Reset</strong> brings the data back.</p>
+<div class="demo" data-demo="sql" data-arg="basics"></div>
+
+<h2 id="sql-from-zero--select-reading-data">SELECT: reading data</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w">                 </span><span class="c1">-- every column, every row</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w">       </span><span class="c1">-- only some columns</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">full_name</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w"> </span><span class="c1">-- rename a column in the result</span>
+</code></pre></div>
+
+<ul>
+<li><code>SELECT</code> lists the columns you want; <code>*</code> means "all of them".</li>
+<li><code>FROM</code> names the table.</li>
+<li><code>;</code> ends the statement. <code>--</code> starts a comment.</li>
+<li>SQL keywords aren't case-sensitive, but writing them in CAPITALS is the convention.</li>
+</ul>
+<div class="box tip">
+<p class="box-t">Avoid SELECT * in real apps</p>
+<p>It's fine for exploring. In code, list the columns you need: it's faster, and adding a column later (like <code>password_hash</code>) won't accidentally send it to the client.</p>
+</div>
+<h2 id="sql-from-zero--where-filtering-rows">WHERE: filtering rows</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Delhi'</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">25</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Delhi'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Delhi'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Mumbai'</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Delhi'</span><span class="p">;</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code></td>
+<td>equal (just one <code>=</code>, not <code>===</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;&gt;</code> or <code>!=</code></td>
+<td>not equal</td>
+</tr>
+<tr>
+<td><code>&lt;  &gt;  &lt;=  &gt;=</code></td>
+<td>comparisons</td>
+</tr>
+<tr>
+<td><code>AND</code>, <code>OR</code>, <code>NOT</code></td>
+<td>combine conditions (use brackets to be clear)</td>
+</tr>
+</tbody>
+</table>
+<p>Text goes in <strong>single quotes</strong>: <code>'Delhi'</code>. Double quotes mean a column name in standard SQL.</p>
+<div class="hl"><pre><span></span><code><span class="c1">-- brackets matter: young people in Delhi or Mumbai</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="p">(</span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Delhi'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Mumbai'</span><span class="p">)</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">30</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="sql-from-zero--handy-filters">Handy filters</h2>
+<div class="hl"><pre><span></span><code><span class="c1">-- IN: matches any value in a list</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'Delhi'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Mumbai'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Pune'</span><span class="p">);</span>
+
+<span class="c1">-- BETWEEN: a range, inclusive at both ends</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="mi">2000</span><span class="p">;</span>
+
+<span class="c1">-- LIKE: pattern matching. % = any characters, _ = exactly one character</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%@gmail.com'</span><span class="p">;</span><span class="w">   </span><span class="c1">-- ends with</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'A%'</span><span class="p">;</span><span class="w">             </span><span class="c1">-- starts with A</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">title</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%sql%'</span><span class="p">;</span><span class="w">         </span><span class="c1">-- contains</span>
+
+<span class="c1">-- NULL means "no value / unknown"</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">NULL is not equal to anything, not even NULL</p>
+<p><code>WHERE city = NULL</code> returns <strong>nothing</strong>, always. Use <code>IS NULL</code> / <code>IS NOT NULL</code>. (Station 20 explains why.)</p>
+</div>
+<h2 id="sql-from-zero--order-by-sorting">ORDER BY: sorting</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">price</span><span class="p">;</span><span class="w">              </span><span class="c1">-- cheapest first (ASC is the default)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span><span class="w">         </span><span class="c1">-- most expensive first</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span><span class="w">        </span><span class="c1">-- by city, then oldest first within each city</span>
+</code></pre></div>
+
+<h2 id="sql-from-zero--limit-and-offset-paging">LIMIT and OFFSET: paging</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w">            </span><span class="c1">-- top 3</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="k">OFFSET</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span><span class="w">   </span><span class="c1">-- page 3 of 10 per page</span>
+</code></pre></div>
+
+<p><code>OFFSET = (page - 1) * limit</code>. That's exactly how your API's <code>?page=3&amp;limit=10</code> becomes SQL.</p>
+<div class="box key">
+<p class="box-t">Always ORDER BY when you LIMIT</p>
+<p>Without <code>ORDER BY</code>, the database can return rows in any order it likes, so "the first 10" can change between requests.</p>
+</div>
+<h2 id="sql-from-zero--distinct-unique-values">DISTINCT: unique values</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w">          </span><span class="c1">-- each city once</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">city</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w">   </span><span class="c1">-- how many different cities</span>
+</code></pre></div>
+
+<h2 id="sql-from-zero--calculated-columns">Calculated columns</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1</span><span class="p">.</span><span class="mi">18</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">price_with_gst</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">UPPER</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">shout</span><span class="p">,</span><span class="w"> </span><span class="k">LENGTH</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">letters</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="sql-from-zero--reading-a-query-out-loud">Reading a query out loud</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">price</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">products</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Books'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1000</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</code></pre></div>
+
+<p>"From the <strong>products</strong> table, keep only <strong>books under 1000</strong>, sort them <strong>most expensive first</strong>, take the <strong>first 5</strong>, and show their <strong>name and price</strong>."</p>
+<div class="box try">
+<p class="box-t">Try it yourself (in the playground above)</p>
+<ol>
+<li>Show every user from Pune, youngest first.</li>
+<li>Show products in the 'Electronics' category that cost more than 1000.</li>
+<li>Find users whose email ends in <code>@yahoo.com</code>.</li>
+<li>Show the 3 cheapest products that are in stock (<code>stock &gt; 0</code>).</li>
+<li>List the different categories of products, alphabetically.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Which query finds users without a city?</p><div class="opts">
+<button class="opt" type="button" data-i="0">SELECT * FROM users WHERE city = NULL</button>
+<button class="opt" type="button" data-i="1">SELECT * FROM users WHERE city IS NULL</button>
+<button class="opt" type="button" data-i="2">SELECT * FROM users WHERE city = ''</button>
+</div><p class="exp" hidden>Comparisons with NULL are never true; use IS NULL.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does LIKE 'A%' match?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Exactly "A%"</button>
+<button class="opt" type="button" data-i="1">Anything starting with A</button>
+<button class="opt" type="button" data-i="2">Anything containing A</button>
+</div><p class="exp" hidden>% stands for any number of characters.</p></div>
+<div class="q" data-correct="1"><p class="qt">Page 4 with 10 items per page uses which OFFSET?</p><div class="opts">
+<button class="opt" type="button" data-i="0">40</button>
+<button class="opt" type="button" data-i="1">30</button>
+<button class="opt" type="button" data-i="2">4</button>
+</div><p class="exp" hidden>OFFSET = (page − 1) × limit.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why use ORDER BY together with LIMIT?</p><div class="opts">
+<button class="opt" type="button" data-i="0">LIMIT needs it to work</button>
+<button class="opt" type="button" data-i="1">Without it, which rows count as "first" isn't guaranteed</button>
+</div><p class="exp" hidden>Databases don't promise any row order unless you ask.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Databases store data safely, find it fast and handle many users. SQL is the language for relational databases.</li>
+<li>Table = sheet, column = typed heading, row = record, primary key = unique id.</li>
+<li><code>SELECT columns FROM table WHERE condition ORDER BY column LIMIT n OFFSET m</code>.</li>
+<li>Filters: <code>AND/OR/NOT</code>, <code>IN</code>, <code>BETWEEN</code>, <code>LIKE '%x%'</code>, <code>IS NULL</code>.</li>
+<li>Text in single quotes; <code>=</code> not <code>===</code>; always ORDER BY when you LIMIT.</li>
+</ul>
+</div>

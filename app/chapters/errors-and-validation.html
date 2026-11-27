@@ -1,0 +1,240 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>The two kinds of errors: expected (bad input) and unexpected (bugs)</li>
+<li>How Express 5 catches errors in async routes</li>
+<li>A professional setup: an <code>AppError</code> class, a 404 handler and one central error handler</li>
+<li>Validating input with Zod, as reusable middleware</li>
+</ul>
+</div>
+<p>A beginner's API works when everything goes right. A professional API <strong>behaves well when things go wrong</strong>: wrong input, missing records, a database that's down.</p>
+<h2 id="errors-and-validation--two-kinds-of-errors">Two kinds of errors</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Operational (expected)</th>
+<th>Programmer (bugs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Examples</td>
+<td>Invalid email, note not found, wrong password, duplicate username</td>
+<td><code>undefined is not a function</code>, typo in SQL, forgot <code>await</code></td>
+</tr>
+<tr>
+<td>Who caused it</td>
+<td>The client or the situation</td>
+<td>Your code</td>
+</tr>
+<tr>
+<td>Response</td>
+<td>A clear 4xx message</td>
+<td>A generic 500 "Something went wrong" (log the details for yourself)</td>
+</tr>
+<tr>
+<td>Fix</td>
+<td>Nothing to fix; it's normal</td>
+<td>Fix the code</td>
+</tr>
+</tbody>
+</table>
+<div class="box key">
+<p class="box-t">Never show stack traces to users</p>
+<p>Error details like SQL messages or file paths help attackers. Send a friendly message to the client, and log the full details on the server.</p>
+</div>
+<h2 id="errors-and-validation--how-errors-reach-the-error-handler">How errors reach the error handler</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// 1. Throwing inside a route (sync)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/a"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"Boom"</span><span class="p">);</span><span class="w">                </span><span class="c1">// Express catches it → error handler</span>
+<span class="p">});</span>
+
+<span class="c1">// 2. Calling next(err)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/b"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"Boom"</span><span class="p">));</span><span class="w">                </span><span class="c1">// → error handler</span>
+<span class="p">});</span>
+
+<span class="c1">// 3. A rejected Promise in an async route (Express 5 handles this for you)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/c"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span><span class="w">   </span><span class="c1">// if this rejects → error handler</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Express 4 needed a helper here</p>
+<p>In Express 4, an error inside an <code>async</code> route was <strong>not</strong> caught, so tutorials wrap handlers in <code>asyncHandler(fn)</code> or use the <code>express-async-errors</code> package. In Express 5 you can delete those wrappers.</p>
+</div>
+<h2 id="errors-and-validation--step-1-an-apperror-class">Step 1: an AppError class</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// utils/AppError.js</span>
+<span class="kd">class</span><span class="w"> </span><span class="nx">AppError</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="ne">Error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="nx">message</span><span class="p">,</span><span class="w"> </span><span class="nx">statusCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">400</span><span class="p">,</span><span class="w"> </span><span class="nx">details</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">super</span><span class="p">(</span><span class="nx">message</span><span class="p">);</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">statusCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">statusCode</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">details</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">details</span><span class="p">;</span><span class="w">              </span><span class="c1">// e.g. which fields failed validation</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">isOperational</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">           </span><span class="c1">// "expected" error, safe to show</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">AppError</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Now any code can stop a request with a clear reason:</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Note not found"</span><span class="p">,</span><span class="w"> </span><span class="mf">404</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">note</span><span class="p">.</span><span class="nx">userId</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"You can't edit this note"</span><span class="p">,</span><span class="w"> </span><span class="mf">403</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="errors-and-validation--step-2-a-404-handler-for-unknown-routes">Step 2: a 404 handler for unknown routes</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// middleware/notFound.js</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="sb">`Route not found: </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">originalUrl</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="mf">404</span><span class="p">));</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h2 id="errors-and-validation--step-3-one-central-error-handler">Step 3: one central error handler</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// middleware/errorHandler.js</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Translate some well-known errors into friendly ones</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"entity.parse.failed"</span><span class="p">)</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Invalid JSON in request body"</span><span class="p">,</span><span class="w"> </span><span class="mf">400</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">code</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"ER_DUP_ENTRY"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">code</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"23505"</span><span class="p">)</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"That value already exists"</span><span class="p">,</span><span class="w"> </span><span class="mf">409</span><span class="p">);</span><span class="w">   </span><span class="c1">// MySQL / PostgreSQL</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"JsonWebTokenError"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"TokenExpiredError"</span><span class="p">)</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Invalid or expired token"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">statusCode</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">500</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">status</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">500</span><span class="p">)</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span><span class="w">          </span><span class="c1">// log real bugs with the stack trace</span>
+
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="nx">status</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">isOperational</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"Something went wrong"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">...(</span><span class="nx">err</span><span class="p">.</span><span class="nx">details</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">details</span><span class="o">:</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">details</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">    </span><span class="p">...(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">NODE_ENV</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"development"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">500</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stack</span><span class="o">:</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">stack</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// app.js — the order matters</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">());</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">noteRoutes</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">notFound</span><span class="p">);</span><span class="w">        </span><span class="c1">// after all routes</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">errorHandler</span><span class="p">);</span><span class="w">    </span><span class="c1">// very last</span>
+</code></pre></div>
+
+<p>Every error, from any route, now produces the same clean JSON shape.</p>
+<h2 id="errors-and-validation--validation-with-zod">Validation with Zod</h2>
+<p><strong>Validation</strong> means checking that input has the right shape <strong>before</strong> you use it. Never trust what the client sends: it might be missing, the wrong type, too long, or malicious.</p>
+<p><strong>Zod</strong> lets you describe valid data as a <strong>schema</strong> and check it in one line.</p>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>zod
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// validators/note.schemas.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">z</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"zod"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">createNoteSchema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">object</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">string</span><span class="p">().</span><span class="nx">trim</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="s2">"Title is required"</span><span class="p">).</span><span class="nx">max</span><span class="p">(</span><span class="mf">200</span><span class="p">,</span><span class="w"> </span><span class="s2">"Title is too long"</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">string</span><span class="p">().</span><span class="nx">max</span><span class="p">(</span><span class="mf">10</span><span class="nx">_000</span><span class="p">).</span><span class="nx">optional</span><span class="p">().</span><span class="k">default</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">pinned</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="kr">boolean</span><span class="p">().</span><span class="nx">optional</span><span class="p">().</span><span class="k">default</span><span class="p">(</span><span class="kc">false</span><span class="p">),</span>
+<span class="p">});</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">updateNoteSchema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createNoteSchema</span><span class="p">.</span><span class="nx">partial</span><span class="p">()</span><span class="w">                     </span><span class="c1">// every field optional</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">refine</span><span class="p">((</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">data</span><span class="p">).</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="s2">"Send at least one field to update"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">idParamSchema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">object</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">coerce</span><span class="p">.</span><span class="nx">number</span><span class="p">().</span><span class="kr">int</span><span class="p">().</span><span class="nx">positive</span><span class="p">()</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// "42" → 42</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">listQuerySchema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">object</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">q</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">string</span><span class="p">().</span><span class="nx">trim</span><span class="p">().</span><span class="nx">max</span><span class="p">(</span><span class="mf">100</span><span class="p">).</span><span class="nx">optional</span><span class="p">(),</span>
+<span class="w">  </span><span class="nx">page</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">coerce</span><span class="p">.</span><span class="nx">number</span><span class="p">().</span><span class="kr">int</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="k">default</span><span class="p">(</span><span class="mf">1</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">coerce</span><span class="p">.</span><span class="nx">number</span><span class="p">().</span><span class="kr">int</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">max</span><span class="p">(</span><span class="mf">100</span><span class="p">).</span><span class="k">default</span><span class="p">(</span><span class="mf">10</span><span class="p">),</span>
+<span class="p">});</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createNoteSchema</span><span class="p">,</span><span class="w"> </span><span class="nx">updateNoteSchema</span><span class="p">,</span><span class="w"> </span><span class="nx">idParamSchema</span><span class="p">,</span><span class="w"> </span><span class="nx">listQuerySchema</span><span class="w"> </span><span class="p">};</span>
+</code></pre></div>
+
+<h3 id="errors-and-validation--a-reusable-validation-middleware">A reusable validation middleware</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// middleware/validate.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">AppError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../utils/AppError"</span><span class="p">);</span>
+
+<span class="c1">// usage: validate(schema, "body" | "params" | "query")</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">schema</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"body"</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">schema</span><span class="p">.</span><span class="nx">safeParse</span><span class="p">(</span><span class="nx">req</span><span class="p">[</span><span class="nx">source</span><span class="p">]);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">result</span><span class="p">.</span><span class="nx">success</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">details</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">issue</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">error</span><span class="p">.</span><span class="nx">issues</span><span class="p">)</span><span class="w"> </span><span class="nx">details</span><span class="p">[</span><span class="nx">issue</span><span class="p">.</span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">source</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">issue</span><span class="p">.</span><span class="nx">message</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Validation failed"</span><span class="p">,</span><span class="w"> </span><span class="mf">400</span><span class="p">,</span><span class="w"> </span><span class="nx">details</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">source</span><span class="p">]</span><span class="o">:</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">data</span><span class="w"> </span><span class="p">};</span><span class="w">    </span><span class="c1">// cleaned, converted values</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// routes/note.routes.js</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">listQuerySchema</span><span class="p">,</span><span class="w"> </span><span class="s2">"query"</span><span class="p">),</span><span class="w"> </span><span class="nx">listNotes</span><span class="p">);</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">createNoteSchema</span><span class="p">),</span><span class="w"> </span><span class="nx">createNote</span><span class="p">);</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">patch</span><span class="p">(</span><span class="s2">"/:id"</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">idParamSchema</span><span class="p">,</span><span class="w"> </span><span class="s2">"params"</span><span class="p">),</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">updateNoteSchema</span><span class="p">),</span><span class="w"> </span><span class="nx">updateNote</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// controllers: use the validated, typed values</span>
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">createNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span><span class="w">     </span><span class="c1">// already trimmed, defaults applied</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>A bad request now gets a helpful answer automatically:</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Validation failed"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"details"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Title is required"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pinned"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Expected boolean, received string"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Why req.valid and not req.body?</p>
+<p>Keeping the original <code>req.body</code> and storing cleaned values separately makes it obvious which data has been checked. (In Express 5, <code>req.query</code> is read-only, so you can't overwrite it anyway.)</p>
+</div>
+<h2 id="errors-and-validation--validation-checklist">Validation checklist</h2>
+<ul>
+<li><strong>Required fields</strong> present; <strong>types</strong> correct (string, number, boolean).</li>
+<li><strong>Lengths</strong> limited: names, titles, bodies, search terms.</li>
+<li><strong>Formats</strong> checked: email, URL, date, phone.</li>
+<li><strong>Numbers</strong> have sensible ranges; IDs are positive integers.</li>
+<li><strong>Enums</strong> (fixed options) only allow listed values: <code>z.enum(["low", "medium", "high"])</code>.</li>
+<li><strong>Unknown fields</strong> ignored (Zod strips them by default).</li>
+<li><strong>Validate on the server</strong> even if the frontend already does: anyone can call your API directly.</li>
+</ul>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Add <code>AppError</code>, <code>notFound</code> and <code>errorHandler</code> to your books API from the last station.</li>
+<li>Write Zod schemas for creating and updating a book (<code>year</code> must be between 1450 and the current year).</li>
+<li>Send invalid JSON (<code>{title: }</code>) with curl and make sure you get a clean 400, not a crash.</li>
+<li>Throw a fake bug (<code>undefinedFunction()</code>) in a route and check the client only sees "Something went wrong" while the terminal shows the stack.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">A user asks for a note that doesn't exist. What kind of error is that?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A programmer error, return 500</button>
+<button class="opt" type="button" data-i="1">An operational error: respond 404 with a clear message</button>
+</div><p class="exp" hidden>Expected situations get 4xx responses; bugs get a generic 500.</p></div>
+<div class="q" data-correct="1"><p class="qt">In Express 5, what happens when an await inside an async route rejects?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The server crashes</button>
+<button class="opt" type="button" data-i="1">Express passes the error to your error-handling middleware</button>
+</div><p class="exp" hidden>Express 4 needed asyncHandler wrappers; Express 5 doesn't.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why validate on the server if the frontend already validates?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's not necessary</button>
+<button class="opt" type="button" data-i="1">Anyone can call the API directly, bypassing the frontend</button>
+</div><p class="exp" hidden>Server-side validation is the real protection.</p></div>
+<div class="q" data-correct="1"><p class="qt">What should a 500 response contain?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The full stack trace</button>
+<button class="opt" type="button" data-i="1">A generic message; log the details on the server</button>
+</div><p class="exp" hidden>Internals help attackers and confuse users.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Operational errors (bad input, not found) → clear 4xx. Bugs → generic 500 + server logs.</li>
+<li>Throw <code>AppError(message, status)</code> anywhere; Express 5 forwards async errors automatically.</li>
+<li><code>notFound</code> after all routes, then one central <code>errorHandler</code> last.</li>
+<li>Validate params, query and body with Zod schemas through a reusable <code>validate()</code> middleware.</li>
+<li>Limit lengths, check formats, allow-list fields, and always validate on the server.</li>
+</ul>
+</div>

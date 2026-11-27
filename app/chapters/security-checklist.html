@@ -1,0 +1,173 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>How attackers think, and the most common ways APIs get hacked</li>
+<li>Headers (helmet), CORS, rate limiting and body limits</li>
+<li>XSS, CSRF, SQL injection and IDOR, and the fix for each</li>
+<li>Handling secrets and keeping dependencies safe</li>
+<li>A checklist to run before every launch</li>
+</ul>
+</div>
+<h2 id="security-checklist--think-like-an-attacker">Think like an attacker</h2>
+<p>Assume every request might come from someone trying to break in. They don't use your nice frontend; they send whatever they want with curl or a script. Your API must be safe <strong>on its own</strong>.</p>
+<p>The <strong>OWASP Top 10</strong> is the industry's list of the most common web security risks. Most of them come down to a few habits, all in this station.</p>
+<h2 id="security-checklist--1-security-headers-helmet">1. Security headers: helmet</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">helmet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"helmet"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">helmet</span><span class="p">());</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">disable</span><span class="p">(</span><span class="s2">"x-powered-by"</span><span class="p">);</span><span class="w">   </span><span class="c1">// helmet already removes it; don't advertise "Express"</span>
+</code></pre></div>
+
+<p>helmet sets headers that tell browsers to be stricter: block your pages being framed by other sites (clickjacking), enforce HTTPS (HSTS), stop MIME-type guessing, and set a Content-Security-Policy.</p>
+<h2 id="security-checklist--2-cors-only-your-frontend">2. CORS: only your frontend</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">cors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"cors"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">allowed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">CORS_ORIGINS</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">""</span><span class="p">).</span><span class="nx">split</span><span class="p">(</span><span class="s2">","</span><span class="p">);</span><span class="w">   </span><span class="c1">// "https://app.example.com,http://localhost:5173"</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">cors</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">origin</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">origin</span><span class="p">,</span><span class="w"> </span><span class="nx">cb</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">origin</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">allowed</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">origin</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">cb</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">cb</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Not allowed by CORS"</span><span class="p">,</span><span class="w"> </span><span class="mf">403</span><span class="p">))),</span>
+<span class="w">  </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="p">}));</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">CORS is not a firewall</p>
+<p>CORS only stops <strong>browsers</strong> on other sites from reading your responses. curl, Postman and scripts ignore it completely. Authentication protects your data; CORS just stops other websites from using your users' browsers against you.</p>
+</div>
+<h2 id="security-checklist--3-rate-limiting-stop-brute-force">3. Rate limiting: stop brute force</h2>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>express-rate-limit
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rateLimit</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express-rate-limit"</span><span class="p">);</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api"</span><span class="p">,</span><span class="w"> </span><span class="nx">rateLimit</span><span class="p">({</span><span class="w"> </span><span class="nx">windowMs</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="mf">300</span><span class="p">,</span><span class="w"> </span><span class="nx">standardHeaders</span><span class="o">:</span><span class="w"> </span><span class="s2">"draft-8"</span><span class="p">,</span><span class="w"> </span><span class="nx">legacyHeaders</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="c1">// much stricter for login and register</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/auth"</span><span class="p">,</span><span class="w"> </span><span class="nx">rateLimit</span><span class="p">({</span><span class="w"> </span><span class="nx">windowMs</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="p">,</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Too many attempts, try again later"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}));</span>
+</code></pre></div>
+
+<p>With several servers, store counts in Redis (<code>rate-limit-redis</code>) so the limit is shared.</p>
+<h2 id="security-checklist--4-limit-what-comes-in">4. Limit what comes in</h2>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s2">"100kb"</span><span class="w"> </span><span class="p">}));</span><span class="w">      </span><span class="c1">// no 50 MB JSON bodies</span>
+</code></pre></div>
+
+<p>Plus Zod limits on every string length and number range (station 15), and file size limits on uploads (station 27).</p>
+<h2 id="security-checklist--5-sql-injection-placeholders">5. SQL injection → placeholders</h2>
+<p>Covered in station 22. <strong>Every</strong> value in a placeholder; allow-list column names. Using Prisma or another ORM's normal methods is safe; raw "unsafe" functions are not.</p>
+<h2 id="security-checklist--6-xss-cross-site-scripting">6. XSS: Cross-Site Scripting</h2>
+<p>An attacker saves <code>&lt;script&gt;steal(document.cookie)&lt;/script&gt;</code> as their note title. When another user's page displays it as HTML, the script runs <strong>in that user's browser</strong>.</p>
+<p>Fixes:</p>
+<ul>
+<li><strong>Escape output</strong>: React and EJS's <code>&lt;%= %&gt;</code> escape automatically. Never insert user content with <code>innerHTML</code>, <code>dangerouslySetInnerHTML</code> or <code>&lt;%- %&gt;</code> unless you've sanitized it (with <code>DOMPurify</code>).</li>
+<li><strong>httpOnly cookies</strong>, so even a successful script can't read the session.</li>
+<li><strong>Content-Security-Policy</strong> (helmet), which blocks inline scripts.</li>
+</ul>
+<h2 id="security-checklist--7-csrf-cross-site-request-forgery">7. CSRF: Cross-Site Request Forgery</h2>
+<p>You're logged in to your bank. An evil page has a hidden form that POSTs to <code>bank.com/transfer</code>. Your browser attaches your bank cookie automatically.</p>
+<p>Fixes:</p>
+<ul>
+<li><code>sameSite: "lax"</code> or <code>"strict"</code> on auth cookies (blocks cross-site POSTs).</li>
+<li>Never change data with <strong>GET</strong> requests.</li>
+<li>For extra protection, a <strong>CSRF token</strong>: a random value the page must send in a header, which another site can't know. (Tokens in the <code>Authorization</code> header aren't sent automatically, so pure Bearer-token APIs aren't vulnerable to CSRF.)</li>
+</ul>
+<h2 id="security-checklist--8-broken-access-control-idor">8. Broken access control (IDOR)</h2>
+<p>The #1 risk in the OWASP Top 10. Always check that the logged-in user <strong>owns</strong> the thing, or has the role for the action:</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findOne</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">userId</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// not just findById(id)</span>
+</code></pre></div>
+
+<p>And never trust ids or roles sent in the body: <code>req.body.userId</code> or <code>req.body.role = "admin"</code> must be ignored. The user id comes from the verified session or token.</p>
+<h2 id="security-checklist--9-mass-assignment">9. Mass assignment</h2>
+<div class="hl"><pre><span></span><code><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">);</span><span class="w">   </span><span class="c1">// ❌ the client sends { "role": "admin" }</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">pick</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="s2">"name"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bio"</span><span class="p">]));</span><span class="w">   </span><span class="c1">// ✅ allow-list</span>
+</code></pre></div>
+
+<p>Zod schemas strip unknown fields, which handles this for you.</p>
+<h2 id="security-checklist--10-secrets">10. Secrets</h2>
+<ul>
+<li>Keep secrets in <strong>environment variables</strong> (<code>.env</code> locally, the host's settings in production).</li>
+<li>Add <code>.env</code> to <code>.gitignore</code>. Commit a <code>.env.example</code> with <strong>fake</strong> values.</li>
+<li>Use long random values for <code>JWT_SECRET</code>, <code>SESSION_SECRET</code>, <code>COOKIE_SECRET</code>.</li>
+<li>If a secret is ever pushed to GitHub, <strong>rotate it immediately</strong> (deleting the commit isn't enough: bots scan GitHub within minutes).</li>
+<li>Check required env vars at startup:</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="c1">// src/config/env.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">z</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"zod"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">object</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">NODE_ENV</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="kr">enum</span><span class="p">([</span><span class="s2">"development"</span><span class="p">,</span><span class="w"> </span><span class="s2">"test"</span><span class="p">,</span><span class="w"> </span><span class="s2">"production"</span><span class="p">]).</span><span class="k">default</span><span class="p">(</span><span class="s2">"development"</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">PORT</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">coerce</span><span class="p">.</span><span class="nx">number</span><span class="p">().</span><span class="k">default</span><span class="p">(</span><span class="mf">3000</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">DATABASE_URL</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">string</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mf">1</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">JWT_SECRET</span><span class="o">:</span><span class="w"> </span><span class="nx">z</span><span class="p">.</span><span class="nx">string</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mf">32</span><span class="p">,</span><span class="w"> </span><span class="s2">"JWT_SECRET must be at least 32 characters"</span><span class="p">),</span>
+<span class="p">}).</span><span class="nx">parse</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">);</span><span class="w">    </span><span class="c1">// crashes at startup with a clear message if something's missing</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">env</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="security-checklist--11-errors-that-don-t-leak">11. Errors that don't leak</h2>
+<p>Generic 500 messages, no stack traces in production (station 15). Same message for "wrong email" and "wrong password", so attackers can't discover which emails are registered.</p>
+<h2 id="security-checklist--12-dependencies">12. Dependencies</h2>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>audit<span class="w">              </span><span class="c1"># list known vulnerabilities in your packages</span>
+npm<span class="w"> </span>audit<span class="w"> </span>fix<span class="w">          </span><span class="c1"># apply safe upgrades</span>
+npm<span class="w"> </span>outdated<span class="w">           </span><span class="c1"># what's behind</span>
+</code></pre></div>
+
+<ul>
+<li>Commit <code>package-lock.json</code>, and use <code>npm ci</code> on servers for exact versions.</li>
+<li>Turn on <strong>Dependabot</strong> (GitHub → Settings → Code security) for automatic update PRs.</li>
+<li>Before installing a package, check its weekly downloads, last update and GitHub repo. Typosquatted names (<code>expresss</code>) are a real attack.</li>
+</ul>
+<h2 id="security-checklist--13-https-everywhere">13. HTTPS everywhere</h2>
+<p>Every host in station 30 gives you HTTPS for free. Set <code>secure: true</code> on cookies in production and <code>app.set("trust proxy", 1)</code> when behind a proxy.</p>
+<h2 id="security-checklist--the-launch-checklist">The launch checklist</h2>
+<div class="box key">
+<p class="box-t">Before going live</p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> <code>helmet()</code>, <code>x-powered-by</code> off</li>
+<li class="check"><input type="checkbox" aria-label="Done"> CORS allows only your frontend's origins</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Rate limits on the API and stricter ones on auth</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Body size limits; Zod validation on every input</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Placeholders for every SQL value</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Ownership/role checks on every protected route</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Passwords hashed with bcrypt (cost 10–12); hashes never returned</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Cookies <code>httpOnly</code>, <code>secure</code>, <code>sameSite</code></li>
+<li class="check"><input type="checkbox" aria-label="Done"> Secrets in env vars, validated at startup, <code>.env</code> git-ignored</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Generic errors in production, real errors logged</li>
+<li class="check"><input type="checkbox" aria-label="Done"> <code>npm audit</code> clean, Dependabot on</li>
+<li class="check"><input type="checkbox" aria-label="Done"> HTTPS, <code>trust proxy</code> set</li>
+</ul>
+</div>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Attack your own Notes API (only your own!):
+1. Send a 5 MB JSON body with curl. Does it get rejected?
+2. Log in 20 times quickly with a wrong password. Do you get a 429?
+3. Log in as user A and request user B's note id. 404 or leak?
+4. Send <code>{ "role": "admin" }</code> to your profile update. Did it work? (It shouldn't.)
+5. Save a note titled <code>&lt;img src=x onerror=alert(1)&gt;</code> and view it in your frontend.
+6. Run <code>npm audit</code>.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Does CORS stop curl from calling your API?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Yes</button>
+<button class="opt" type="button" data-i="1">No, CORS is enforced only by browsers</button>
+</div><p class="exp" hidden>Authentication protects data; CORS controls which websites' scripts can read responses.</p></div>
+<div class="q" data-correct="1"><p class="qt">What's the main fix for XSS?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Rate limiting</button>
+<button class="opt" type="button" data-i="1">Escape user content when displaying it (plus CSP and httpOnly cookies)</button>
+</div><p class="exp" hidden>React and EJS &lt;%= %&gt; escape by default.</p></div>
+<div class="q" data-correct="1"><p class="qt">A secret was pushed to a public GitHub repo. What now?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Delete the commit</button>
+<button class="opt" type="button" data-i="1">Rotate (replace) the secret immediately</button>
+</div><p class="exp" hidden>Assume it was copied within minutes.</p></div>
+<div class="q" data-correct="1"><p class="qt">The most common API vulnerability in the OWASP Top 10?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Slow queries</button>
+<button class="opt" type="button" data-i="1">Broken access control, like reading other users' data by changing an id</button>
+</div><p class="exp" hidden>Always check ownership and roles on the server.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Assume every request is hostile; the API must be safe without the frontend.</li>
+<li>helmet, strict CORS, rate limits, body limits, Zod validation.</li>
+<li>Placeholders (SQL injection), escaping + CSP + httpOnly (XSS), sameSite + no GET changes (CSRF).</li>
+<li>Ownership and role checks everywhere; allow-list updatable fields.</li>
+<li>Secrets in env vars, validated at startup, rotated if leaked. <code>npm audit</code> and Dependabot.</li>
+</ul>
+</div>

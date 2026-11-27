@@ -1,0 +1,292 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What "deploying" means, and what changes between your laptop and a server</li>
+<li>Getting production-ready: env vars, start scripts, CORS, health checks</li>
+<li>Deploying to a platform (Render or Railway) with a managed database</li>
+<li>Running your own server with PM2 and Nginx</li>
+<li>Docker and Docker Compose, from zero</li>
+</ul>
+</div>
+<h2 id="deployment--what-deploying-means">What deploying means</h2>
+<p>Right now your API runs on <code>localhost</code>: only your computer can reach it. <strong>Deploying</strong> means running it on a computer that's <strong>always on</strong> and reachable from the internet, with a real URL like <code>https://notes-api.onrender.com</code>.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" width="680" height="270"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="95" width="115" height="70" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="72.5" y="127.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0b4f66">Users</text><text x="72.5" y="143.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#0b4f66" opacity="0.85">browsers, apps</text><rect x="165" y="20" width="350" height="225" rx="10" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="6 5"/><text xml:space="preserve" x="175" y="36" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="700" fill="#475569">YOUR HOST  (Render, Railway, VPS…)</text><rect x="185" y="95" width="120" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="245.0" y="120.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">Proxy / load</text><text x="245.0" y="135.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#334155" opacity="0.85">balancer</text><text x="245.0" y="149.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#334155" opacity="0.85">HTTPS ends here</text><rect x="345" y="60" width="150" height="58" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="420.0" y="86.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Node app #1</text><text x="420.0" y="102.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#ffffff" opacity="0.85">npm start</text><rect x="345" y="140" width="150" height="58" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="420.0" y="166.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Node app #2</text><text x="420.0" y="182.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#ffffff" opacity="0.85">npm start</text><rect x="185" y="190" width="120" height="44" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="245.0" y="209.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#7c2d12">Env variables</text><text x="245.0" y="224.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.2" font-weight="400" fill="#7c2d12" opacity="0.85">JWT_SECRET, DB_*</text><rect x="545" y="50" width="125" height="70" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="607.5" y="82.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#065f46">Managed DB</text><text x="607.5" y="98.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#065f46" opacity="0.85">backups, SSL</text><rect x="545" y="150" width="125" height="70" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="607.5" y="182.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4c1d95">Object storage</text><text x="607.5" y="198.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#4c1d95" opacity="0.85">uploads (S3/R2)</text><path d="M130.0,130.0 L185.0,130.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="128.1" y="121.5" width="58.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="157.5" y="133.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#087ea4">https://</text><path d="M305.0,130.0 L345.0,89.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M305.0,130.0 L345.0,169.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M495.0,89.0 L545.0,85.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><path d="M495.0,157.4 L545.0,106.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><path d="M495.0,180.6 L545.0,185.0" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#a3)"/><path d="M305.0,212.0 L370.0,212.0 L390.0,198.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/></svg></div><figcaption>In production: users reach your app over HTTPS through the host's proxy; your app talks to a managed database; secrets come from environment variables.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>On your laptop</th>
+<th>In production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env</code> file</td>
+<td>Environment variables set in the host's dashboard</td>
+</tr>
+<tr>
+<td>Local MySQL/Postgres</td>
+<td>A <strong>managed database</strong> (backups, updates handled for you)</td>
+</tr>
+<tr>
+<td><code>npm run dev</code> with <code>--watch</code></td>
+<td><code>npm start</code>, restarted automatically if it crashes</td>
+</tr>
+<tr>
+<td><code>http://localhost:3000</code></td>
+<td><code>https://your-app.example.com</code> (HTTPS)</td>
+</tr>
+<tr>
+<td>Detailed errors</td>
+<td>Generic errors, real ones in logs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="deployment--step-1-get-production-ready">Step 1: get production-ready</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// package.json</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"engines"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&gt;=22"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch --env-file=.env src/server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node src/server.js"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">--env-file in production</p>
+<p>Hosts inject environment variables directly, and there's no <code>.env</code> file on the server. <code>node --env-file=.env</code> <strong>fails</strong> if the file is missing, so use plain <code>node src/server.js</code> for <code>start</code> (or Node 22+'s <code>--env-file-if-exists=.env</code>).</p>
+</div>
+<p>Checklist:</p>
+<ul>
+<li><code>PORT</code> comes from <code>process.env.PORT</code> (hosts choose it).</li>
+<li><code>NODE_ENV=production</code>.</li>
+<li><code>CLIENT_ORIGIN</code> is your real frontend URL (for CORS).</li>
+<li><code>app.set("trust proxy", 1)</code> so <code>secure</code> cookies, <code>req.ip</code> and rate limiting work behind the host's proxy.</li>
+<li>A <code>/api/health</code> endpoint.</li>
+<li><code>.env</code> is in <code>.gitignore</code>, and nothing secret is in the code.</li>
+<li>Code is pushed to GitHub.</li>
+</ul>
+<h2 id="deployment--option-a-a-platform-easiest">Option A: a platform (easiest)</h2>
+<p><strong>Platform-as-a-Service</strong> hosts like <strong>Render</strong>, <strong>Railway</strong>, <strong>Fly.io</strong> and <strong>Koyeb</strong> take your GitHub repo, install, build, run and give you HTTPS. You don't manage the server.</p>
+<h3 id="deployment--deploying-to-render-the-general-flow-is-the-same-everywhere">Deploying to Render (the general flow is the same everywhere)</h3>
+<ol>
+<li><strong>Create the database</strong>: Render → New → PostgreSQL (or use a MySQL provider such as Aiven, or Railway's MySQL). Copy the <strong>internal</strong> connection URL.</li>
+<li><strong>Create the web service</strong>: New → Web Service → connect your GitHub repo.</li>
+<li><strong>Settings</strong>:
+   - Build command: <code>npm ci</code> (add <code>&amp;&amp; npx prisma migrate deploy</code> if you use Prisma)
+   - Start command: <code>npm start</code>
+   - Health check path: <code>/api/health</code></li>
+<li><strong>Environment variables</strong>: <code>NODE_ENV=production</code>, <code>DATABASE_URL</code> (or <code>DB_HOST</code>, <code>DB_USER</code>…), <code>JWT_SECRET</code>, <code>CLIENT_ORIGIN</code>.</li>
+<li><strong>Create the tables</strong>: run your <code>schema.sql</code> against the new database once (from a database GUI or the host's shell), or let migrations do it.</li>
+<li><strong>Deploy</strong>. Every push to <code>main</code> now redeploys automatically.</li>
+</ol>
+<div class="box tip">
+<p class="box-t">Free tiers have catches</p>
+<p>Free plans change often. Typical limits: the app <strong>sleeps</strong> after some idle time (the first request then takes ~30–60 seconds), and free databases may expire or have small limits. Check the host's current pricing page, and use a paid tier for anything real.</p>
+</div>
+<h3 id="deployment--managed-databases">Managed databases</h3>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neon, Supabase</td>
+<td>PostgreSQL (generous free tiers)</td>
+</tr>
+<tr>
+<td>Render, Railway</td>
+<td>PostgreSQL / MySQL alongside your app</td>
+</tr>
+<tr>
+<td>Aiven, PlanetScale</td>
+<td>MySQL / PostgreSQL</td>
+</tr>
+<tr>
+<td>AWS RDS, Google Cloud SQL, Azure</td>
+<td>Everything, for bigger setups</td>
+</tr>
+</tbody>
+</table>
+<p>Most require <strong>SSL</strong>: <code>ssl: { rejectUnauthorized: true, ca: process.env.DB_CA }</code> with the provider's certificate, or follow their Node.js connection guide.</p>
+<h2 id="deployment--option-b-your-own-server-a-vps">Option B: your own server (a VPS)</h2>
+<p>A <strong>VPS</strong> (DigitalOcean, Hetzner, AWS Lightsail, Linode) is a Linux computer you rent and manage yourself. More control, more responsibility.</p>
+<div class="hl"><pre><span></span><code><span class="c1"># on the server (Ubuntu)</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>https://deb.nodesource.com/setup_lts.x<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>-E<span class="w"> </span>bash<span class="w"> </span>-
+sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>nodejs<span class="w"> </span>nginx
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/you/notes-api.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>notes-api
+npm<span class="w"> </span>ci<span class="w"> </span>--omit<span class="o">=</span>dev
+</code></pre></div>
+
+<h3 id="deployment--pm2-keep-it-running">PM2: keep it running</h3>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>pm2
+pm2<span class="w"> </span>start<span class="w"> </span>src/server.js<span class="w"> </span>--name<span class="w"> </span>notes-api<span class="w"> </span>-i<span class="w"> </span>max<span class="w">      </span><span class="c1"># -i max = one process per CPU core (cluster mode)</span>
+pm2<span class="w"> </span>save<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pm2<span class="w"> </span>startup<span class="w">                              </span><span class="c1"># restart on reboot</span>
+pm2<span class="w"> </span>logs<span class="w"> </span>notes-api<span class="w">                                   </span><span class="c1"># view logs</span>
+pm2<span class="w"> </span>reload<span class="w"> </span>notes-api<span class="w">                                 </span><span class="c1"># zero-downtime restart after a deploy</span>
+</code></pre></div>
+
+<h3 id="deployment--nginx-the-front-door">Nginx: the front door</h3>
+<p>Nginx receives traffic on ports 80/443 and passes it to your app on port 3000 (a <strong>reverse proxy</strong>):</p>
+<div class="hl"><pre><span></span><code><span class="c1"># /etc/nginx/sites-available/notes-api</span>
+<span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kn">server_name</span><span class="w"> </span><span class="s">api.example.com</span><span class="p">;</span>
+<span class="w">  </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://localhost:3000</span><span class="p">;</span>
+<span class="w">    </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
+<span class="w">    </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w"> </span><span class="nv">$proxy_add_x_forwarded_for</span><span class="p">;</span>
+<span class="w">    </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-Proto</span><span class="w"> </span><span class="nv">$scheme</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Then free HTTPS with Let's Encrypt: <code>sudo certbot --nginx -d api.example.com</code>.</p>
+<h2 id="deployment--docker-it-works-on-my-machine-everywhere">Docker: "it works on my machine", everywhere</h2>
+<p><strong>Docker</strong> packages your app with <strong>exactly</strong> the Node version and files it needs into an <strong>image</strong>. That image runs the same on your laptop, a teammate's computer and any server.</p>
+<div class="box analogy">
+<p class="box-t">A shipping container</p>
+<p>Before shipping containers, every port loaded cargo differently. A standard container fits every ship, train and truck. A Docker image is a standard box for software: whatever's inside, every host knows how to run it.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Image</strong></td>
+<td>The packaged app (a recipe, built once)</td>
+</tr>
+<tr>
+<td><strong>Container</strong></td>
+<td>A running copy of an image</td>
+</tr>
+<tr>
+<td><strong>Dockerfile</strong></td>
+<td>The instructions to build the image</td>
+</tr>
+<tr>
+<td><strong>Docker Compose</strong></td>
+<td>Runs several containers together (app + database)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="deployment--a-dockerfile">A Dockerfile</h3>
+<div class="hl"><pre><span></span><code><span class="c"># Dockerfile</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">node:24-alpine</span>
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+<span class="k">ENV</span><span class="w"> </span><span class="nv">NODE_ENV</span><span class="o">=</span>production
+
+<span class="k">COPY</span><span class="w"> </span>package*.json<span class="w"> </span>./
+<span class="k">RUN</span><span class="w"> </span>npm<span class="w"> </span>ci<span class="w"> </span>--omit<span class="o">=</span>dev<span class="w">          </span>#<span class="w"> </span>copied<span class="w"> </span>first,<span class="w"> </span>so<span class="w"> </span>this<span class="w"> </span>layer<span class="w"> </span>is<span class="w"> </span>cached<span class="w"> </span>when<span class="w"> </span>only<span class="w"> </span>code<span class="w"> </span>changes
+
+<span class="k">COPY</span><span class="w"> </span>src<span class="w"> </span>./src
+<span class="k">USER</span><span class="w"> </span><span class="s">node                      # don't run as root</span>
+<span class="k">EXPOSE</span><span class="w"> </span><span class="s">3000</span>
+<span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"node"</span><span class="p">,</span><span class="w"> </span><span class="s2">"src/server.js"</span><span class="p">]</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code># .dockerignore
+node_modules
+.env
+.git
+tests
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>notes-api<span class="w"> </span>.
+docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">3000</span>:3000<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>notes-api
+</code></pre></div>
+
+<h3 id="deployment--docker-compose-app-database-together">Docker Compose: app + database together</h3>
+<div class="hl"><pre><span></span><code><span class="c1"># compose.yaml</span>
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">db</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mysql:8.4</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">MYSQL_ROOT_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secret</span>
+<span class="w">      </span><span class="nt">MYSQL_DATABASE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">notes_api</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dbdata:/var/lib/mysql</span><span class="w">                         </span><span class="c1"># keep data between restarts</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./schema.sql:/docker-entrypoint-initdb.d/schema.sql</span><span class="w">   </span><span class="c1"># runs on first start</span>
+<span class="w">    </span><span class="nt">healthcheck</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"CMD"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"mysqladmin"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"ping"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-h"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"localhost"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-psecret"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+<span class="w">      </span><span class="nt">retries</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+
+<span class="w">  </span><span class="nt">api</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"3000:3000"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">DB_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">db</span><span class="w">                                      </span><span class="c1"># the service name is the hostname</span>
+<span class="w">      </span><span class="nt">DB_USER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">root</span>
+<span class="w">      </span><span class="nt">DB_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secret</span>
+<span class="w">      </span><span class="nt">DB_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">notes_api</span>
+<span class="w">      </span><span class="nt">JWT_SECRET</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">change-me-to-a-long-random-string-of-48-chars</span>
+<span class="w">      </span><span class="nt">CLIENT_ORIGIN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:5173</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">db</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> condition</span><span class="p">:</span><span class="w"> </span><span class="nv">service_healthy</span><span class="w"> </span><span class="p p-Indicator">}</span>
+
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">dbdata</span><span class="p">:</span>
+</code></pre></div>
+
+<p>(The capstone's <code>schema.sql</code> starts with <code>DROP DATABASE … CREATE DATABASE … USE</code>, which is fine here because it only runs on the very first start.)</p>
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--build<span class="w">        </span><span class="c1"># start everything</span>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>api<span class="w">       </span><span class="c1"># follow the app's logs</span>
+docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w">              </span><span class="c1"># stop (add -v to also delete the database volume)</span>
+</code></pre></div>
+
+<p>A new teammate now runs <strong>one command</strong> to get the whole stack working.</p>
+<h2 id="deployment--after-deploying">After deploying</h2>
+<ul>
+<li><strong>Monitor</strong>: uptime checks (UptimeRobot, Better Stack) on <code>/api/health</code>; error tracking with <strong>Sentry</strong>.</li>
+<li><strong>Logs</strong>: the host's log viewer, or ship pino logs to a log service.</li>
+<li><strong>Backups</strong>: turn on automatic database backups, and test restoring one.</li>
+<li><strong>CI/CD</strong>: GitHub Actions runs your tests on every push; the host deploys only if they pass.</li>
+<li><strong>Scaling</strong>: more instances behind the load balancer (which is why sessions and rate limits need Redis, and uploads need object storage).</li>
+</ul>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Get the capstone production-ready using the checklist.</li>
+<li>Deploy it to Render or Railway with a managed database, and hit <code>/api/health</code> on the live URL.</li>
+<li>Write a Dockerfile and <code>compose.yaml</code> and run the whole stack with <code>docker compose up</code>.</li>
+<li>Add the live URL and a "How to run locally" section to your README.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Where do secrets come from in production?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A .env file committed to GitHub</button>
+<button class="opt" type="button" data-i="1">Environment variables set in the host's dashboard</button>
+</div><p class="exp" hidden>Never commit secrets; hosts inject them at runtime.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why app.set("trust proxy", 1) on Render, Railway or behind Nginx?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's faster</button>
+<button class="opt" type="button" data-i="1">So Express trusts the proxy's headers: secure cookies, real client IPs and rate limits work</button>
+</div><p class="exp" hidden>Without it, Express thinks every request is plain HTTP from the proxy.</p></div>
+<div class="q" data-correct="1"><p class="qt">Docker image vs container?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Same thing</button>
+<button class="opt" type="button" data-i="1">An image is the packaged recipe; a container is a running copy of it</button>
+</div><p class="exp" hidden>Build once, run many containers.</p></div>
+<div class="q" data-correct="1"><p class="qt">In Compose, how does the api container reach the database?</p><div class="opts">
+<button class="opt" type="button" data-i="0">localhost</button>
+<button class="opt" type="button" data-i="1">By the service name, e.g. DB_HOST=db</button>
+</div><p class="exp" hidden>Compose gives each service a hostname on its network.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Production: env vars from the host, a managed database, HTTPS, <code>npm start</code>, <code>trust proxy</code>, <code>/api/health</code>.</li>
+<li>Platforms (Render, Railway, Fly) deploy from GitHub; free tiers sleep or expire.</li>
+<li>A VPS needs PM2 (keep alive, cluster) and Nginx (reverse proxy, HTTPS with certbot).</li>
+<li>Docker: Dockerfile → image → container. Compose runs app + database with one command.</li>
+<li>After launch: monitoring, error tracking, backups, CI/CD.</li>
+</ul>
+</div>

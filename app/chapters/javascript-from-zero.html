@@ -1,0 +1,319 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What a program is, and how JavaScript reads it</li>
+<li>Values, variables, and the main types of data</li>
+<li>Making decisions with <code>if</code>, and repeating things with loops</li>
+<li>Functions: reusable recipes</li>
+<li>Arrays (lists) and objects (labelled boxes)</li>
+</ul>
+</div>
+<p>If you've never programmed before, this station is for you. If you already know JavaScript basics, skim the "Remember" list and jump ahead.</p>
+<h2 id="javascript-from-zero--what-is-a-program">What is a program?</h2>
+<p>A <strong>program</strong> is a list of instructions the computer follows <strong>from top to bottom</strong>, one line at a time.</p>
+<div class="box analogy">
+<p class="box-t">Think of a recipe</p>
+<p>"Boil water. Add rice. Wait 12 minutes. If the water is gone, turn off the stove." A program is a recipe written so precisely that a computer, which has zero common sense, can follow it.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Step 1"</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Step 2"</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Step 3"</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Run it with <code>node file.js</code> and you'll see the three lines in order.</p>
+<p>Lines starting with <code>//</code> are <strong>comments</strong>: notes for humans that the computer ignores.</p>
+<div class="hl"><pre><span></span><code><span class="c1">// This line is a comment. Use comments to explain WHY, not what.</span>
+</code></pre></div>
+
+<h2 id="javascript-from-zero--values-and-types">Values and types</h2>
+<p>A <strong>value</strong> is a piece of data. The main kinds (types):</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Examples</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>String</strong> (text)</td>
+<td><code>"Asha"</code>, <code>'hello'</code>, <code>`Hi ${name}`</code></td>
+<td>Names, emails, messages</td>
+</tr>
+<tr>
+<td><strong>Number</strong></td>
+<td><code>42</code>, <code>3.14</code>, <code>-7</code></td>
+<td>Prices, ages, counts</td>
+</tr>
+<tr>
+<td><strong>Boolean</strong></td>
+<td><code>true</code>, <code>false</code></td>
+<td>Yes/no answers: is the user logged in?</td>
+</tr>
+<tr>
+<td><strong>null</strong></td>
+<td><code>null</code></td>
+<td>"Deliberately empty"</td>
+</tr>
+<tr>
+<td><strong>undefined</strong></td>
+<td><code>undefined</code></td>
+<td>"Not set yet"</td>
+</tr>
+<tr>
+<td><strong>Array</strong></td>
+<td><code>[1, 2, 3]</code></td>
+<td>Lists</td>
+</tr>
+<tr>
+<td><strong>Object</strong></td>
+<td><code>{ name: "Asha", age: 26 }</code></td>
+<td>Things with named properties</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="s2">"hi"</span><span class="p">);</span><span class="w">    </span><span class="c1">// "string"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="mf">42</span><span class="p">);</span><span class="w">      </span><span class="c1">// "number"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span><span class="w">    </span><span class="c1">// "boolean"</span>
+</code></pre></div>
+
+<h2 id="javascript-from-zero--variables-named-boxes">Variables: named boxes</h2>
+<p>A <strong>variable</strong> is a box with a label that holds a value.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Asha"</span><span class="p">;</span><span class="w">      </span><span class="c1">// const: the box can't be given a new value</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// let: the value can change later</span>
+<span class="nx">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">score</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">10</span><span class="p">;</span><span class="w">       </span><span class="c1">// now 10</span>
+<span class="nx">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">5</span><span class="p">;</span><span class="w">               </span><span class="c1">// shortcut for score = score + 5 → 15</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">score</span><span class="p">);</span><span class="w"> </span><span class="c1">// Asha 15</span>
+</code></pre></div>
+
+<div class="box key">
+<p class="box-t">Use const by default</p>
+<p>Use <strong><code>const</code></strong> unless you know the value will change; then use <strong><code>let</code></strong>. You'll see <strong><code>var</code></strong> in old code: avoid it, it has confusing rules.</p>
+</div>
+<h3 id="javascript-from-zero--working-with-text-strings">Working with text (strings)</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Asha"</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Verma"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">full</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">first</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">last</span><span class="p">;</span><span class="w">                 </span><span class="c1">// joining with +</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">greeting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Hello, </span><span class="si">${</span><span class="nx">first</span><span class="si">}</span><span class="sb">! You have </span><span class="si">${</span><span class="mf">3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">2</span><span class="si">}</span><span class="sb"> messages.`</span><span class="p">;</span><span class="w">   </span><span class="c1">// template string: backticks + ${}</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">full</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span><span class="w">          </span><span class="c1">// 10 (number of characters)</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">full</span><span class="p">.</span><span class="nx">toUpperCase</span><span class="p">());</span><span class="w">   </span><span class="c1">// "ASHA VERMA"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">full</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="s2">"Ver"</span><span class="p">));</span><span class="w"> </span><span class="c1">// true</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"  hi  "</span><span class="p">.</span><span class="nx">trim</span><span class="p">());</span><span class="w">      </span><span class="c1">// "hi"</span>
+</code></pre></div>
+
+<h3 id="javascript-from-zero--working-with-numbers">Working with numbers</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">499</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">qty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">qty</span><span class="p">;</span><span class="w">          </span><span class="c1">// 1497</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">withTax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1.18</span><span class="p">;</span><span class="w">       </span><span class="c1">// 1766.46</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">rounded</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">(</span><span class="nx">withTax</span><span class="p">);</span><span class="w">   </span><span class="c1">// 1766</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="mf">10</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">3</span><span class="p">);</span><span class="w">       </span><span class="c1">// 3.3333...</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="mf">10</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mf">3</span><span class="p">);</span><span class="w">       </span><span class="c1">// 1  (the remainder: "modulo")</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nb">Number</span><span class="p">(</span><span class="s2">"42"</span><span class="p">));</span><span class="w"> </span><span class="c1">// 42 (text → number)</span>
+</code></pre></div>
+
+<h2 id="javascript-from-zero--making-decisions-if-else">Making decisions: if / else</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">17</span><span class="p">;</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">18</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"You can vote"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">16</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Almost there!"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Too young to vote"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="javascript-from-zero--comparisons-and-logic">Comparisons and logic</h3>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Means</th>
+<th>Example → result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>===</code></td>
+<td>equal (value <strong>and</strong> type)</td>
+<td><code>5 === 5</code> → <code>true</code>, <code>5 === "5"</code> → <code>false</code></td>
+</tr>
+<tr>
+<td><code>!==</code></td>
+<td>not equal</td>
+<td><code>3 !== 4</code> → <code>true</code></td>
+</tr>
+<tr>
+<td><code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code></td>
+<td>greater / smaller</td>
+<td><code>10 &gt;= 10</code> → <code>true</code></td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>AND: both must be true</td>
+<td><code>isLoggedIn &amp;&amp; isAdmin</code></td>
+</tr>
+<tr>
+<td><code>\|\|</code></td>
+<td>OR: at least one true</td>
+<td><code>isAdmin \|\| isOwner</code></td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>NOT: flips true/false</td>
+<td><code>!isBanned</code></td>
+</tr>
+</tbody>
+</table>
+<div class="box warn">
+<p class="box-t">Always use === (three equals)</p>
+<p><code>==</code> (two equals) converts types before comparing, so <code>"5" == 5</code> is <code>true</code>. That causes sneaky bugs. Use <code>===</code> and <code>!==</code> always.</p>
+</div>
+<h3 id="javascript-from-zero--truthy-and-falsy">Truthy and falsy</h3>
+<p>In an <code>if</code>, JavaScript treats some values as "false-ish" (<strong>falsy</strong>): <code>false</code>, <code>0</code>, <code>""</code> (empty text), <code>null</code>, <code>undefined</code>, <code>NaN</code>. <strong>Everything else is truthy</strong>, including <code>"0"</code>, <code>[]</code> and <code>{}</code>.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">""</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">username</span><span class="p">)</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Please enter a username"</span><span class="p">);</span><span class="w">   </span><span class="c1">// runs, because "" is falsy</span>
+</code></pre></div>
+
+<h2 id="javascript-from-zero--repeating-things-loops">Repeating things: loops</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// for loop: start; keep going while; after each round</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">5</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Push-up number"</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// while loop: keep going while a condition is true</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1000</span><span class="p">;</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">balance</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">balance</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="mf">300</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Balance:"</span><span class="p">,</span><span class="w"> </span><span class="nx">balance</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// for...of: go through every item in a list</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">fruits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"apple"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mango"</span><span class="p">,</span><span class="w"> </span><span class="s2">"banana"</span><span class="p">];</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">fruit</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">fruits</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">fruit</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="javascript-from-zero--functions-reusable-recipes">Functions: reusable recipes</h2>
+<p>A <strong>function</strong> is a named set of instructions you can run whenever you want. It can take <strong>inputs</strong> (parameters) and give back an <strong>output</strong> (return value).</p>
+<div class="box analogy">
+<p class="box-t">Think of a juicer</p>
+<p>You put fruit in (the input), press the button (call the function), and juice comes out (the return value). Same machine, any fruit.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">calculateTotal</span><span class="p">(</span><span class="nx">price</span><span class="p">,</span><span class="w"> </span><span class="nx">qty</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">qty</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">total</span><span class="p">;</span><span class="w">                       </span><span class="c1">// send the result back</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">bill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">calculateTotal</span><span class="p">(</span><span class="mf">499</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">);</span><span class="w">  </span><span class="c1">// "call" the function → 1497</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">bill</span><span class="p">);</span>
+
+<span class="c1">// Arrow function: a shorter way to write the same thing</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">calculateTotal2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">price</span><span class="p">,</span><span class="w"> </span><span class="nx">qty</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">qty</span><span class="p">;</span>
+
+<span class="c1">// Default values for parameters</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">greet</span><span class="p">(</span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"friend"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="sb">`Hello, </span><span class="si">${</span><span class="nx">name</span><span class="si">}</span><span class="sb">!`</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="nx">greet</span><span class="p">();</span><span class="w">          </span><span class="c1">// "Hello, friend!"</span>
+<span class="nx">greet</span><span class="p">(</span><span class="s2">"Ravi"</span><span class="p">);</span><span class="w">    </span><span class="c1">// "Hello, Ravi!"</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Small functions with clear names</p>
+<p><code>calculateTotal</code>, <code>isValidEmail</code>, <code>sendWelcomeEmail</code>. A good function does <strong>one</strong> thing and its name says what. You'll write hundreds of these as a backend developer.</p>
+</div>
+<h2 id="javascript-from-zero--arrays-lists">Arrays: lists</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">72</span><span class="p">,</span><span class="w"> </span><span class="mf">88</span><span class="p">,</span><span class="w"> </span><span class="mf">95</span><span class="p">];</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">scores</span><span class="p">[</span><span class="mf">0</span><span class="p">]);</span><span class="w">        </span><span class="c1">// 72  ← counting starts at 0!</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">scores</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span><span class="w">    </span><span class="c1">// 3</span>
+
+<span class="nx">scores</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="mf">60</span><span class="p">);</span><span class="w">               </span><span class="c1">// add to the end → [72, 88, 95, 60]</span>
+<span class="nx">scores</span><span class="p">.</span><span class="nx">pop</span><span class="p">();</span><span class="w">                  </span><span class="c1">// remove the last → [72, 88, 95]</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">scores</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="mf">88</span><span class="p">));</span><span class="w">   </span><span class="c1">// true</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">scores</span><span class="p">.</span><span class="nx">indexOf</span><span class="p">(</span><span class="mf">95</span><span class="p">));</span><span class="w">    </span><span class="c1">// 2</span>
+</code></pre></div>
+
+<h2 id="javascript-from-zero--objects-labelled-boxes">Objects: labelled boxes</h2>
+<p>An <strong>object</strong> groups related values under names (called <strong>keys</strong> or <strong>properties</strong>).</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Asha"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"asha@example.com"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">isAdmin</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">address</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s2">"Pune"</span><span class="p">,</span><span class="w"> </span><span class="nx">pin</span><span class="o">:</span><span class="w"> </span><span class="s2">"411001"</span><span class="w"> </span><span class="p">},</span><span class="w">   </span><span class="c1">// objects can hold objects</span>
+<span class="w">  </span><span class="nx">hobbies</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"chess"</span><span class="p">,</span><span class="w"> </span><span class="s2">"cycling"</span><span class="p">],</span><span class="w">               </span><span class="c1">// and lists</span>
+<span class="p">};</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">);</span><span class="w">             </span><span class="c1">// "Asha"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">address</span><span class="p">.</span><span class="nx">city</span><span class="p">);</span><span class="w">     </span><span class="c1">// "Pune"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">user</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]);</span><span class="w">         </span><span class="c1">// another way to read a property</span>
+
+<span class="nx">user</span><span class="p">.</span><span class="nx">isAdmin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w">                </span><span class="c1">// change a property</span>
+<span class="nx">user</span><span class="p">.</span><span class="nx">phone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"9876543210"</span><span class="p">;</span><span class="w">          </span><span class="c1">// add a new one</span>
+<span class="ow">delete</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">phone</span><span class="p">;</span><span class="w">                  </span><span class="c1">// remove one</span>
+</code></pre></div>
+
+<h3 id="javascript-from-zero--a-list-of-objects-what-data-from-a-database-looks-like">A list of objects: what data from a database looks like</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Pen"</span><span class="p">,</span><span class="w"> </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Notebook"</span><span class="p">,</span><span class="w"> </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Bag"</span><span class="p">,</span><span class="w"> </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="mf">900</span><span class="w"> </span><span class="p">},</span>
+<span class="p">];</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">product</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">products</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">product</span><span class="p">.</span><span class="nx">price</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">50</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">product</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb"> costs ₹</span><span class="si">${</span><span class="nx">product</span><span class="p">.</span><span class="nx">price</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>When your backend asks a database for rows, this is exactly the shape you get back: <strong>an array of objects</strong>. Get comfortable with it.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Write a file <code>shop.js</code> with:
+1. An array <code>cart</code> of 3 objects, each with <code>name</code>, <code>price</code>, <code>qty</code>.
+2. A function <code>lineTotal(item)</code> that returns <code>price * qty</code>.
+3. A loop that adds up all line totals into <code>total</code>.
+4. If <code>total &gt; 1000</code>, print "Free delivery!", otherwise print how much more is needed for free delivery.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What does <code>const</code> mean?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The value is a constant number</button>
+<button class="opt" type="button" data-i="1">The variable can't be given a new value</button>
+<button class="opt" type="button" data-i="2">The variable is private</button>
+</div><p class="exp" hidden>Use const by default; use let when the value must change.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does <code>["a", "b", "c"][1]</code> give you?</p><div class="opts">
+<button class="opt" type="button" data-i="0">"a"</button>
+<button class="opt" type="button" data-i="1">"b"</button>
+<button class="opt" type="button" data-i="2">"c"</button>
+</div><p class="exp" hidden>Arrays count from 0, so index 1 is the second item.</p></div>
+<div class="q" data-correct="1"><p class="qt">What is <code>5 === "5"</code>?</p><div class="opts">
+<button class="opt" type="button" data-i="0">true</button>
+<button class="opt" type="button" data-i="1">false</button>
+</div><p class="exp" hidden><code>===</code> checks type too: a number is not a string.</p></div>
+<div class="q" data-correct="1"><p class="qt">How do you read the city from <code>user = { address: { city: "Pune" } }</code>?</p><div class="opts">
+<button class="opt" type="button" data-i="0">user.city</button>
+<button class="opt" type="button" data-i="1">user.address.city</button>
+<button class="opt" type="button" data-i="2">user[city]</button>
+</div><p class="exp" hidden>Follow the path of keys with dots.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>A program runs top to bottom. <code>console.log</code> prints values.</li>
+<li>Types: string, number, boolean, null, undefined, array, object.</li>
+<li><code>const</code> by default, <code>let</code> if it changes. Always <code>===</code>.</li>
+<li><code>if/else</code> decides, loops repeat, functions are reusable recipes with inputs and a return value.</li>
+<li>Arrays are lists (start at index 0); objects are labelled boxes. A list of objects is what database rows look like.</li>
+</ul>
+</div>

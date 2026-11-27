@@ -1,0 +1,249 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What clients and servers are</li>
+<li>What really happens when you type a web address and press Enter</li>
+<li>What URLs, IP addresses, DNS and HTTP are, in plain words</li>
+<li>What an API is, and what JSON looks like</li>
+</ul>
+</div>
+<p>Before writing any code, let's understand the world your code will live in.</p>
+<h2 id="how-the-web-works--clients-and-servers">Clients and servers</h2>
+<p>Every time you use the internet, two computers are talking:</p>
+<ul>
+<li>The <strong>client</strong> asks for something. Your browser, a phone app, or even another server can be a client.</li>
+<li>The <strong>server</strong> answers. It's a computer (usually in a data centre) running a program that waits for questions and sends back answers.</li>
+</ul>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" width="680" height="200"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="20" y="55" width="170" height="90" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="105.0" y="89.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0b4f66">Client</text><text x="105.0" y="106.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#0b4f66" opacity="0.85">browser, phone app,</text><text x="105.0" y="120.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#0b4f66" opacity="0.85">Postman, curl</text><rect x="255" y="55" width="170" height="90" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="340.0" y="89.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Server</text><text x="340.0" y="106.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#ffffff" opacity="0.85">your Node + Express</text><text x="340.0" y="120.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#ffffff" opacity="0.85">code runs here</text><rect x="490" y="55" width="170" height="90" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="575.0" y="89.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Database</text><text x="575.0" y="106.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#065f46" opacity="0.85">MySQL / PostgreSQL</text><text x="575.0" y="120.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#065f46" opacity="0.85">stores the data</text><path d="M190.0,86.5 L255.0,86.5" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="196.2" y="78.0" width="52.7" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="222.5" y="90.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#087ea4">request</text><path d="M255.0,118.0 L190.0,118.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="193.1" y="109.5" width="58.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="222.5" y="121.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#f97316">response</text><path d="M425.0,86.5 L490.0,86.5" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="425.1" y="78.0" width="64.9" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="457.5" y="90.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#10b981">SQL query</text><path d="M490.0,118.0 L425.0,118.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="440.3" y="109.5" width="34.4" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="457.5" y="121.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">rows</text><text xml:space="preserve" x="340" y="30" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#64748b" font-style="italic">The client asks, the server answers</text><text xml:space="preserve" x="340" y="180" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#64748b" font-style="italic">The client never talks to the database directly</text></svg></div><figcaption>A client sends a request; the server does some work (often with a database) and sends back a response.</figcaption></figure>
+
+<div class="box analogy">
+<p class="box-t">Think of a waiter and a kitchen</p>
+<p>You (the client) tell the waiter what you want: a <strong>request</strong>. The kitchen (the server) prepares it, maybe fetching ingredients from the store room (the database), and the waiter brings back your food: a <strong>response</strong>. You never go into the kitchen yourself.</p>
+</div>
+<p><strong>This question-and-answer pattern is the whole web.</strong> As a backend developer, you write the program that runs on the server and decides how to answer each request.</p>
+<h2 id="how-the-web-works--what-happens-when-you-visit-a-website">What happens when you visit a website</h2>
+<p>Say you type <code>https://shop.example.com/products?page=2</code> and press Enter.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 215" width="680" height="215"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="8" y="60" width="118" height="92" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="67.0" y="96.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">1. DNS lookup</text><text x="67.0" y="111.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#334155" opacity="0.85">name → IP address</text><text x="67.0" y="125.2" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#334155" opacity="0.85">93.184.215.14</text><rect x="145" y="60" width="118" height="92" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="204.0" y="96.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#4c1d95">2. Connect</text><text x="204.0" y="111.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#4c1d95" opacity="0.85">TCP + TLS</text><text x="204.0" y="125.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#4c1d95" opacity="0.85">(the S in HTTPS)</text><rect x="282" y="60" width="118" height="92" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="341.0" y="96.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0b4f66">3. Request</text><text x="341.0" y="111.8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#0b4f66" opacity="0.85">GET /notes HTTP/1.1</text><text x="341.0" y="125.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#0b4f66" opacity="0.85">headers, body</text><rect x="419" y="60" width="118" height="92" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="478.0" y="96.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">4. Server works</text><text x="478.0" y="111.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#ffffff" opacity="0.85">routes, database,</text><text x="478.0" y="125.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#ffffff" opacity="0.85">builds a response</text><rect x="556" y="60" width="118" height="92" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="615.0" y="96.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">5. Response</text><text x="615.0" y="111.8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#065f46" opacity="0.85">200 OK + HTML/JSON</text><text x="615.0" y="125.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#065f46" opacity="0.85">browser shows it</text><path d="M126.0,106.0 L145.0,106.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M263.0,106.0 L282.0,106.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M400.0,106.0 L419.0,106.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M537.0,106.0 L556.0,106.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="340" y="35" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="400" fill="#64748b" font-style="italic">You type example.com/notes and press Enter…</text><text xml:space="preserve" x="340" y="190" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#64748b" font-style="italic">All of this usually takes well under a second</text></svg></div><figcaption>The journey of a request: find the server's address, connect securely, send the request, get the response, show the page.</figcaption></figure>
+
+<ol>
+<li><strong>The browser reads the URL</strong> (the web address) and splits it into parts.</li>
+<li><strong>DNS lookup:</strong> computers find each other by <strong>IP addresses</strong> (like <code>93.184.216.34</code>), not names. The browser asks a <strong>DNS server</strong>, the internet's phone book, "what's the IP address of shop.example.com?"</li>
+<li><strong>Connect:</strong> the browser opens a connection to that IP address. With <code>https</code>, the two computers agree on a secret code first (<strong>TLS encryption</strong>), so nobody in between can read the messages.</li>
+<li><strong>Send the request:</strong> the browser sends an <strong>HTTP request</strong>: "GET /products?page=2, please".</li>
+<li><strong>The server works:</strong> your backend code runs. It might check who you are, ask the database for page 2 of the products, and build an answer.</li>
+<li><strong>The response comes back:</strong> "200 OK, here are the products".</li>
+<li><strong>The browser shows it:</strong> if it's HTML, the browser draws the page. If it's data (JSON), the frontend's JavaScript uses it to update the screen.</li>
+</ol>
+<p>All of this usually takes less than a second.</p>
+<h2 id="how-the-web-works--reading-a-url">Reading a URL</h2>
+<div class="hl"><pre><span></span><code>https://shop.example.com:443/products/42?color=red&amp;size=m#reviews
+└─┬─┘   └──────┬───────┘└┬┘└────┬────┘ └────────┬───────┘└──┬──┘
+protocol    domain     port   path         query string     fragment
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protocol</td>
+<td><code>https</code></td>
+<td>The language and security: <code>https</code> is encrypted, <code>http</code> is not</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td><code>shop.example.com</code></td>
+<td>The server's name (DNS turns it into an IP address)</td>
+</tr>
+<tr>
+<td>Port</td>
+<td><code>443</code></td>
+<td>Which "door" on the server. Usually hidden: 443 for https, 80 for http. Your local server will use doors like <code>3000</code></td>
+</tr>
+<tr>
+<td>Path</td>
+<td><code>/products/42</code></td>
+<td>Which thing you want. Your Express routes match this</td>
+</tr>
+<tr>
+<td>Query string</td>
+<td><code>?color=red&amp;size=m</code></td>
+<td>Extra options, as <code>key=value</code> pairs joined with <code>&amp;</code></td>
+</tr>
+<tr>
+<td>Fragment</td>
+<td><code>#reviews</code></td>
+<td>A spot on the page; never sent to the server</td>
+</tr>
+</tbody>
+</table>
+<div class="box analogy">
+<p class="box-t">Think of an address on a letter</p>
+<p>The domain is the building, the port is the flat number, the path is the person's name, and the query string is a note: "please send it in red, size M".</p>
+</div>
+<h2 id="how-the-web-works--http-the-language-of-requests">HTTP: the language of requests</h2>
+<p><strong>HTTP</strong> (HyperText Transfer Protocol) is the agreed format for these messages. A request says <strong>what you want to do</strong> with a <strong>method</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Means</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td>Read something</td>
+<td>Show me product 42</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>Create something new</td>
+<td>Place a new order</td>
+</tr>
+<tr>
+<td><code>PUT</code> / <code>PATCH</code></td>
+<td>Update something (all of it / part of it)</td>
+<td>Change my delivery address</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>Remove something</td>
+<td>Cancel my order</td>
+</tr>
+</tbody>
+</table>
+<p>And every response starts with a <strong>status code</strong>, a number that says how it went:</p>
+<table>
+<thead>
+<tr>
+<th>Code range</th>
+<th>Meaning</th>
+<th>Common examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2xx</strong></td>
+<td>Success</td>
+<td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></td>
+</tr>
+<tr>
+<td><strong>3xx</strong></td>
+<td>Go somewhere else</td>
+<td><code>301 Moved Permanently</code>, <code>304 Not Modified</code></td>
+</tr>
+<tr>
+<td><strong>4xx</strong></td>
+<td><strong>You</strong> (the client) made a mistake</td>
+<td><code>400 Bad Request</code>, <code>401 Unauthorized</code>, <code>403 Forbidden</code>, <code>404 Not Found</code></td>
+</tr>
+<tr>
+<td><strong>5xx</strong></td>
+<td><strong>The server</strong> made a mistake</td>
+<td><code>500 Internal Server Error</code>, <code>503 Service Unavailable</code></td>
+</tr>
+</tbody>
+</table>
+<p>You'll see the full details in station 10 ("HTTP deep dive").</p>
+<h2 id="how-the-web-works--apis-and-json">APIs and JSON</h2>
+<p>Most modern backends don't send whole web pages. They send <strong>data</strong>, and the frontend (a React app, a phone app) decides how to show it. A server that answers with data is called an <strong>API</strong> (Application Programming Interface).</p>
+<div class="box analogy">
+<p class="box-t">Think of an API as a restaurant menu</p>
+<p>The menu lists exactly what you can order and how to ask for it. You don't need to know how the kitchen works inside. An API is a menu for programs: "send <code>GET /api/products</code> and you'll get the list of products".</p>
+</div>
+<p>The data usually travels as <strong>JSON</strong> (JavaScript Object Notation), a simple text format that looks like this:</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Running shoes"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"price"</span><span class="p">:</span><span class="w"> </span><span class="mi">2499</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"inStock"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"colors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"red"</span><span class="p">,</span><span class="w"> </span><span class="s2">"black"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"seller"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FastFeet"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li><code>{ }</code> holds an <strong>object</strong>: named values, written as <code>"key": value</code>.</li>
+<li><code>[ ]</code> holds a <strong>list</strong> (an array).</li>
+<li>Values can be text in double quotes, numbers, <code>true</code>/<code>false</code>, <code>null</code>, objects or lists.</li>
+</ul>
+<p>You'll read and write JSON every day as a backend developer.</p>
+<h2 id="how-the-web-works--frontend-backend-and-database-together">Frontend, backend and database together</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Runs on</th>
+<th>Language</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frontend</td>
+<td>The user's browser or phone</td>
+<td>HTML, CSS, JavaScript (React…)</td>
+<td>Show things and react to taps and clicks</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>A server</td>
+<td>JavaScript with <strong>Node.js</strong> (also Python, Java, Go…)</td>
+<td>Business rules, security, talking to the database</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>A database server</td>
+<td><strong>SQL</strong></td>
+<td>Store data safely and find it fast</td>
+</tr>
+</tbody>
+</table>
+<p>A developer who can do both frontend and backend is called <strong>full-stack</strong>.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Open any website, press <strong>F12</strong> (or right-click → Inspect) and open the <strong>Network</strong> tab. Reload the page. Every row is one request. Click one and look at its <strong>method</strong>, <strong>status code</strong> and <strong>response</strong>.</li>
+<li>Open <code>https://jsonplaceholder.typicode.com/users/1</code> in your browser. That's a real API answering with JSON. Find the user's city.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What does DNS do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Encrypts your messages</button>
+<button class="opt" type="button" data-i="1">Turns a domain name into an IP address, like a phone book</button>
+<button class="opt" type="button" data-i="2">Stores website files</button>
+</div><p class="exp" hidden>Computers connect using IP addresses; DNS looks up the address for a name.</p></div>
+<div class="q" data-correct="1"><p class="qt">Which HTTP method do you use to create something new?</p><div class="opts">
+<button class="opt" type="button" data-i="0">GET</button>
+<button class="opt" type="button" data-i="1">POST</button>
+<button class="opt" type="button" data-i="2">DELETE</button>
+</div><p class="exp" hidden>GET reads, POST creates, PUT/PATCH update, DELETE removes.</p></div>
+<div class="q" data-correct="1"><p class="qt">A server answers with status 404. What does that mean?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The server crashed</button>
+<button class="opt" type="button" data-i="1">The thing you asked for wasn't found</button>
+<button class="opt" type="button" data-i="2">Everything worked</button>
+</div><p class="exp" hidden>4xx means a problem with the request; 404 is "not found". 5xx means the server failed.</p></div>
+<div class="q" data-correct="1"><p class="qt">In <code>/search?q=shoes&amp;page=2</code>, what is <code>page=2</code>?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The path</button>
+<button class="opt" type="button" data-i="1">Part of the query string</button>
+<button class="opt" type="button" data-i="2">The port</button>
+</div><p class="exp" hidden>Everything after <code>?</code> is the query string: extra options as key=value pairs.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Clients send requests; servers send responses. That's the whole web.</li>
+<li>A URL has a protocol, domain, (port), path and query string.</li>
+<li>DNS finds the server's IP address; HTTPS encrypts the conversation.</li>
+<li>HTTP methods say what you want (GET, POST, PATCH, DELETE); status codes say how it went (2xx ok, 4xx client error, 5xx server error).</li>
+<li>APIs send data, usually as JSON.</li>
+</ul>
+</div>

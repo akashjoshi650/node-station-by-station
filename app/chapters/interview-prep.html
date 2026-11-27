@@ -1,0 +1,316 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>76 interview questions with short, clear answers, as click-to-reveal cards</li>
+<li>How to answer well (and what to say when you don't know)</li>
+<li>A self-check list for every line of this map</li>
+<li>A one-page cheat sheet</li>
+</ul>
+</div>
+<h2 id="interview-prep--how-to-use-this-station">How to use this station</h2>
+<p>Read the question, <strong>say your answer out loud</strong>, then click to compare. Speaking is the point: in an interview you have to explain, not just recognise. If you can explain it simply, you understand it.</p>
+<div class="box tip">
+<p class="box-t">How to answer any technical question</p>
+<ol>
+<li><strong>Define it</strong> in one sentence.</li>
+<li><strong>Say why it exists</strong> (the problem it solves).</li>
+<li><strong>Give a small example</strong>, ideally from a project you built.</li>
+<li><strong>Mention a trade-off or a gotcha.</strong> This is what separates juniors from strong juniors.</li>
+</ol>
+<p>If you don't know: say what you <strong>do</strong> know and how you'd find out. "I haven't used X, but I know it's for Y, and I'd start with the docs" beats guessing.</p>
+</div>
+<h2 id="interview-prep--node-js">Node.js</h2>
+<div class="qas"><details class="qa"><summary>What is Node.js, and why is it good for APIs?</summary><p>A JavaScript runtime built on Chrome's V8 engine and the libuv library. Its non-blocking, event-driven I/O lets one process handle thousands of connections that spend most of their time waiting on databases or networks.</p></details><details class="qa"><summary>Node is single-threaded. How does it handle many requests at once?</summary><p>Your JavaScript runs on one thread, but I/O (network, disk, database) is handed to the operating system or libuv's thread pool. While it waits, the event loop keeps running other callbacks; when the I/O finishes, its callback is queued and run.</p></details><details class="qa"><summary>What is the event loop?</summary><p>The mechanism that, whenever the call stack is empty, takes the next queued callback (timers, I/O callbacks, setImmediate…) and runs it, draining all microtasks (promise callbacks) in between.</p></details><details class="qa"><summary>Microtasks vs macrotasks?</summary><p>Microtasks (promise .then, code after await, queueMicrotask) run right after the current synchronous code, before any timer or I/O callback. Macrotasks (setTimeout, setInterval, I/O, setImmediate) run one per loop step.</p></details><details class="qa"><summary>What blocks the event loop, and how do you avoid it?</summary><p>Long synchronous work: big loops, fs.readFileSync in handlers, huge JSON.parse, sync crypto or bcrypt. Use async APIs, stream large data, and move CPU-heavy work to worker_threads or a job queue.</p></details><details class="qa"><summary>process.nextTick vs setImmediate?</summary><p>process.nextTick runs before other microtasks, right after the current operation; setImmediate runs in the check phase of the next loop iteration. Overusing nextTick can starve I/O.</p></details><details class="qa"><summary>CommonJS vs ES Modules?</summary><p>CommonJS uses require/module.exports and loads synchronously. ES Modules use import/export, are the JavaScript standard, are statically analysable and support top-level await. Enable them with "type": "module" (and use file extensions in imports).</p></details><details class="qa"><summary>What are streams, and why use them?</summary><p>Interfaces for processing data in chunks: readable, writable, duplex and transform. They keep memory flat for big files and responses; req and res are streams themselves. pipeline() connects them and handles errors.</p></details><details class="qa"><summary>What is backpressure?</summary><p>When a writable stream can't keep up with a readable one. write() returns false and you should wait for "drain"; pipe() and pipeline() handle this for you so memory doesn't explode.</p></details><details class="qa"><summary>What is a Buffer?</summary><p>A fixed-size chunk of raw binary data (bytes) outside the V8 heap, used for files, network data and images. Convert with buffer.toString("utf8") or Buffer.from(text).</p></details><details class="qa"><summary>What is the EventEmitter?</summary><p>Node's built-in publish/subscribe class: emitter.on("event", fn) to listen and emitter.emit("event", data) to trigger. Streams, HTTP servers and many core modules are EventEmitters.</p></details><details class="qa"><summary>Why use environment variables?</summary><p>They separate configuration and secrets from code, so the same code runs in development, test and production with different settings, and secrets never go into Git.</p></details><details class="qa"><summary>package.json vs package-lock.json?</summary><p>package.json lists dependencies with allowed version ranges and scripts. package-lock.json records the exact installed versions of everything, so npm ci reproduces the same tree on every machine. Commit both.</p></details><details class="qa"><summary>dependencies vs devDependencies?</summary><p>dependencies are needed to run the app (express, mysql2); devDependencies are only for development and tests (jest, eslint). npm ci --omit=dev skips the latter in production.</p></details><details class="qa"><summary>What are worker_threads and the cluster module for?</summary><p>worker_threads run CPU-heavy JavaScript in parallel threads within one process. cluster (or PM2 -i max) starts several Node processes sharing a port to use all CPU cores.</p></details></div>
+
+<h2 id="interview-prep--express">Express</h2>
+<div class="qas"><details class="qa"><summary>What is middleware?</summary><p>A function (req, res, next) in the request pipeline. It can read or change req/res, end the request with a response, call next() to continue, or call next(err) to jump to error handlers. Registration order is execution order.</p></details><details class="qa"><summary>How does Express know a middleware is an error handler?</summary><p>It has four parameters: (err, req, res, next). Express skips it in the normal flow and calls it only when an error is passed along.</p></details><details class="qa"><summary>app.use vs app.get?</summary><p>app.use(path, fn) matches any HTTP method and any path that starts with the prefix. app.get(path, fn) matches only GET requests for that route pattern.</p></details><details class="qa"><summary>req.params vs req.query vs req.body?</summary><p>Params come from route placeholders (/users/:id), query from the ?key=value string, and body from the request payload (it needs a parser like express.json()). Params and query are always strings.</p></details><details class="qa"><summary>What is express.Router for?</summary><p>Creating modular, mountable groups of routes (app.use("/api/users", userRouter)) with their own middleware, keeping files small and organised.</p></details><details class="qa"><summary>How do you handle errors in async handlers?</summary><p>Express 5 forwards rejected promises to the error handler automatically. In Express 4, wrap handlers (asyncHandler) or use try/catch with next(err). Either way, keep one central error-handling middleware.</p></details><details class="qa"><summary>What changed in Express 5 that you should know?</summary><p>Async errors are forwarded automatically, wildcards need names (/*splat), optional parts use braces ({:id}), req.query is read-only, req.body is undefined without a parser, and some old methods were removed.</p></details><details class="qa"><summary>Why separate app.js from server.js?</summary><p>So tests (supertest) can import the app without opening a network port, and startup concerns (DB check, listen, shutdown) stay apart from app configuration.</p></details><details class="qa"><summary>What does "Cannot set headers after they are sent" mean?</summary><p>The handler tried to send two responses for one request, usually a missing return after an early res.json() in an if.</p></details><details class="qa"><summary>What is MVC?</summary><p>Model (data and SQL), View (JSON or HTML templates), Controller (takes the request, calls the model, sends the response). Routes map URLs to controllers. It keeps each part small and testable.</p></details></div>
+
+<h2 id="interview-prep--rest-and-http">REST and HTTP</h2>
+<div class="qas"><details class="qa"><summary>What makes an API RESTful?</summary><p>Resource-based URLs (nouns), standard HTTP methods for actions, stateless requests, standard status codes, and representations like JSON.</p></details><details class="qa"><summary>PUT vs PATCH?</summary><p>PUT replaces the whole resource, so fields you leave out are cleared or defaulted. PATCH changes only the fields you send.</p></details><details class="qa"><summary>What does idempotent mean, and which methods are?</summary><p>Repeating the request gives the same end state. GET, PUT, DELETE, HEAD and OPTIONS are idempotent; POST is not, because each call creates a new resource.</p></details><details class="qa"><summary>401 vs 403?</summary><p>401: "I don't know who you are" (credentials missing or invalid). 403: "I know who you are, but you're not allowed."</p></details><details class="qa"><summary>Which status codes for create, delete, bad input, missing and duplicate?</summary><p>201 Created, 204 No Content, 400 Bad Request (or 422), 404 Not Found, 409 Conflict. 500 for unexpected server errors, 429 for too many requests.</p></details><details class="qa"><summary>What is CORS?</summary><p>A browser security rule: JavaScript from one origin can read another origin's responses only if that server sends Access-Control-Allow-Origin (and related) headers. It's configured on the server; non-browser clients ignore it.</p></details><details class="qa"><summary>What is a preflight request?</summary><p>An automatic OPTIONS request the browser sends before "non-simple" cross-origin requests (custom headers, JSON bodies, PUT/DELETE) to ask the server whether the real request is allowed.</p></details><details class="qa"><summary>How do you paginate?</summary><p>LIMIT ? OFFSET ? from validated, capped page/limit query parameters, returning metadata (total, totalPages). For huge or fast-changing tables, cursor (keyset) pagination like WHERE id &lt; ? ORDER BY id DESC LIMIT 20 is faster and stable.</p></details><details class="qa"><summary>How would you version an API?</summary><p>Usually in the URL (/api/v1/...), sometimes with a header. Keep old versions working until clients migrate.</p></details><details class="qa"><summary>What happens when you type a URL and press Enter?</summary><p>DNS turns the name into an IP, the browser opens a TCP connection (plus TLS for HTTPS), sends an HTTP request, the server routes it and responds with status, headers and body, and the browser renders it and fetches the page's other resources.</p></details></div>
+
+<h2 id="interview-prep--sql">SQL</h2>
+<div class="qas"><details class="qa"><summary>Primary key vs foreign key?</summary><p>A primary key uniquely identifies each row in its table. A foreign key references another table's primary key, which makes the database enforce that the relationship is valid.</p></details><details class="qa"><summary>INNER JOIN vs LEFT JOIN?</summary><p>INNER returns only rows with matches in both tables. LEFT returns all rows from the left table, with NULLs where there's no match; use it for "including those with none".</p></details><details class="qa"><summary>WHERE vs HAVING?</summary><p>WHERE filters rows before grouping. HAVING filters groups after GROUP BY, so it can use aggregates like COUNT(*).</p></details><details class="qa"><summary>In what order does SQL run a query?</summary><p>FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. That's why a SELECT alias can't be used in WHERE but can in ORDER BY.</p></details><details class="qa"><summary>What is an index, and what are its downsides?</summary><p>A data structure (usually a B-tree) that speeds up lookups and sorts on its columns. Downsides: extra storage and slower INSERT/UPDATE/DELETE, because the index must be updated too.</p></details><details class="qa"><summary>What is a transaction? What is ACID?</summary><p>A group of statements that succeed or fail together. ACID: Atomic (all or nothing), Consistent (constraints hold), Isolated (concurrent transactions don't see each other's partial work), Durable (committed data survives crashes).</p></details><details class="qa"><summary>What is normalization?</summary><p>Organising tables so each fact is stored once (1NF, 2NF, 3NF), which prevents update anomalies and contradictions. You denormalize deliberately, for history (prices on order lines) or performance.</p></details><details class="qa"><summary>How do you find the top N rows per group?</summary><p>A window function: ROW_NUMBER() OVER (PARTITION BY group ORDER BY value DESC) in a CTE, then WHERE rn &lt;= N.</p></details><details class="qa"><summary>COUNT(*) vs COUNT(column)?</summary><p>COUNT(*) counts rows; COUNT(column) counts non-NULL values in that column. After a LEFT JOIN, COUNT(right.id) correctly counts 0 for rows with no match.</p></details><details class="qa"><summary>What is NULL, and why does = NULL never work?</summary><p>NULL means unknown/no value; any comparison with an unknown is unknown, not true. Use IS NULL / IS NOT NULL and COALESCE for defaults.</p></details><details class="qa"><summary>DELETE vs TRUNCATE vs DROP?</summary><p>DELETE removes chosen rows (with WHERE) and can be rolled back; TRUNCATE quickly empties a whole table; DROP removes the table and its structure entirely.</p></details><details class="qa"><summary>How do you prevent SQL injection?</summary><p>Parameterised queries (placeholders), so user input is always data and never SQL. Allow-list anything that can't be a parameter, like column names or sort direction. ORMs parameterise for you.</p></details><details class="qa"><summary>What is a connection pool, and why use one?</summary><p>A set of reusable open database connections. Opening connections is slow, so a pool makes queries faster, limits the load on the database and handles concurrent requests safely.</p></details><details class="qa"><summary>ORM vs raw SQL?</summary><p>ORMs (Prisma, Sequelize, Drizzle) give productivity, types and migrations; raw SQL gives full control and performance for complex queries. Many teams use an ORM plus raw SQL where needed, and you must understand SQL either way.</p></details><details class="qa"><summary>What is the N+1 query problem?</summary><p>Running one query for a list and then one extra query per item (1 + N queries). Fix it with a JOIN, an IN (...) query, or the ORM's include/eager loading.</p></details><details class="qa"><summary>MySQL vs PostgreSQL?</summary><p>Both are solid relational databases. MySQL is everywhere and simple; PostgreSQL is stricter and richer (RETURNING, JSONB, arrays, full-text search, FULL OUTER JOIN). Most SQL is the same; placeholders differ (? vs $1).</p></details></div>
+
+<h2 id="interview-prep--auth-and-security">Auth and security</h2>
+<div class="qas"><details class="qa"><summary>Authentication vs authorization?</summary><p>Authentication verifies identity (logging in). Authorization decides what that identity may do (roles, ownership).</p></details><details class="qa"><summary>Why hash passwords, and why bcrypt rather than SHA-256?</summary><p>Hashing is one-way, so a leaked database doesn't reveal passwords. bcrypt is deliberately slow and salted, making brute-force and rainbow-table attacks impractical; SHA-256 can be guessed billions of times per second.</p></details><details class="qa"><summary>What is a salt?</summary><p>A random value added to each password before hashing, so identical passwords get different hashes and precomputed tables are useless. bcrypt generates and stores it inside the hash.</p></details><details class="qa"><summary>How does JWT authentication work?</summary><p>On login, the server signs a token containing claims (user id, role, expiry) with a secret. The client sends it with each request (Authorization: Bearer or a cookie). The server verifies the signature and expiry, with no database lookup needed.</p></details><details class="qa"><summary>Is a JWT encrypted? What should never go in it?</summary><p>No. It's only signed, and anyone can Base64-decode the payload. Never put passwords, secrets or sensitive personal data in it.</p></details><details class="qa"><summary>Sessions vs JWT?</summary><p>Sessions keep state on the server (easy to revoke, need a shared store like Redis). JWTs are stateless (scale easily, hard to revoke before expiry). Short-lived access tokens plus refresh tokens combine the benefits.</p></details><details class="qa"><summary>What are refresh tokens?</summary><p>Long-lived tokens, stored in an httpOnly cookie and recorded in the database, used only to get new short-lived access tokens. Rotating them on each use and storing them lets you revoke logins and detect theft.</p></details><details class="qa"><summary>Where should a browser app store tokens?</summary><p>Preferably in an httpOnly, secure, sameSite cookie: JavaScript can't read it, so XSS can't steal it. localStorage is readable by any script on the page.</p></details><details class="qa"><summary>What do httpOnly, secure and sameSite do?</summary><p>httpOnly hides the cookie from JavaScript; secure sends it only over HTTPS; sameSite limits sending it on cross-site requests, which protects against CSRF.</p></details><details class="qa"><summary>What is CSRF, and how do you prevent it?</summary><p>Another site makes the user's browser send an authenticated request that carries their cookies automatically. Prevent it with sameSite cookies, CSRF tokens, and requiring custom headers (like Authorization) for changes.</p></details><details class="qa"><summary>What is XSS?</summary><p>An attacker's script is injected into pages other users see. Prevent it by escaping output, a Content-Security-Policy (helmet), validating input, and keeping auth cookies httpOnly.</p></details><details class="qa"><summary>What is IDOR?</summary><p>Insecure Direct Object Reference: accessing someone else's data by changing an id in the URL. Prevent it by scoping every query to the owner (WHERE id = ? AND user_id = ?) or checking ownership first.</p></details><details class="qa"><summary>How do you secure an Express API before launch?</summary><p>helmet, strict CORS, rate limiting, body size limits, Zod validation, placeholders, ownership and role checks, bcrypt, secure cookies, secrets in env vars, generic production errors, npm audit, HTTPS.</p></details><details class="qa"><summary>What does rate limiting protect against?</summary><p>Brute-force login attempts, scraping and simple denial-of-service. Stricter limits on auth routes; a shared store (Redis) when running several servers.</p></details></div>
+
+<h2 id="interview-prep--testing-deployment-and-the-real-world">Testing, deployment and the real world</h2>
+<div class="qas"><details class="qa"><summary>Unit vs integration vs end-to-end tests?</summary><p>Unit tests check one function alone; integration tests check several parts together (an endpoint through HTTP with a test DB); end-to-end tests drive the whole app through a browser. For APIs, integration tests with supertest give the best value.</p></details><details class="qa"><summary>How do you test an Express endpoint?</summary><p>Export the app, then with supertest: await request(app).post("/api/notes").set("Authorization", ...).send(body), and assert on res.status and res.body. Use a separate test database and reset it between tests.</p></details><details class="qa"><summary>What is mocking?</summary><p>Replacing a real dependency (email, payments, a slow API) with a fake you control and can inspect, so tests are fast, free and don't touch the outside world.</p></details><details class="qa"><summary>How do you handle file uploads?</summary><p>multer for multipart/form-data, with size limits, a type allow-list and random filenames; store the files in object storage (S3, R2, Cloudinary), not the server's temporary disk.</p></details><details class="qa"><summary>What is graceful shutdown?</summary><p>On SIGTERM/SIGINT: stop accepting new connections (server.close()), let current requests finish, close the database pool, then exit, with a timeout as a fallback.</p></details><details class="qa"><summary>What does Docker give you?</summary><p>The app and its exact runtime packaged as an image that runs the same everywhere. Docker Compose runs the app with its database and other services using one command.</p></details><details class="qa"><summary>What is PM2?</summary><p>A process manager for Node: keeps the app running, restarts it after crashes or reboots, runs it in cluster mode across CPU cores, and manages logs and zero-downtime reloads.</p></details><details class="qa"><summary>Why do you need app.set("trust proxy") in production?</summary><p>Behind a host's proxy or Nginx, Express otherwise thinks requests are plain HTTP from the proxy's IP, which breaks secure cookies, req.ip and rate limiting.</p></details><details class="qa"><summary>How would you make a slow endpoint faster?</summary><p>Measure first (timings, EXPLAIN). Then: add the right index, select fewer columns, paginate, fix N+1 queries, cache hot results (Redis), and move heavy work to a background job.</p></details><details class="qa"><summary>What is caching, and what's hard about it?</summary><p>Storing results (in memory or Redis) so repeated requests skip the slow work. The hard part is invalidation: knowing when cached data is stale. Use short expiry times and clear the cache on writes.</p></details><details class="qa"><summary>Logging best practices?</summary><p>Structured JSON logs (pino) with levels, a request id on every line, errors logged with stack traces, and secrets (passwords, tokens, cookies) always redacted.</p></details></div>
+
+<h2 id="interview-prep--tell-me-about-a-project-your-answer">"Tell me about a project": your answer</h2>
+<p>Use the capstone. A strong 60-second answer:</p>
+<blockquote>
+<p>"I built a Notes REST API with Express 5 and MySQL. It has JWT authentication in httpOnly cookies with bcrypt-hashed passwords, role-based access for admins, and every note query is scoped to its owner to prevent IDOR. Inputs are validated with Zod, there's one central error handler that maps database errors like duplicates to proper status codes, and I used an MVC structure with the app separate from the server so I could test it with supertest. It's deployed on [host] with a managed database. If I did it again, I'd add refresh tokens and caching for the list endpoint."</p>
+</blockquote>
+<p>Then be ready for "why bcrypt?", "why httpOnly?", "what's IDOR?" and "how would you scale it?": they're all in the cards above.</p>
+<h2 id="interview-prep--self-check-am-i-confident-yet">Self-check: am I confident yet?</h2>
+<p>Tick a box only if you can do it <strong>without looking anything up</strong>. Any unticked box tells you exactly which station to revisit.</p>
+<p><strong>Node.js</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Explain the event loop and predict the order of <code>console.log</code>, <code>setTimeout</code> and promise callbacks</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Explain why a <code>while</code> loop in a route handler freezes every user</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Set up a project with <code>npm init</code>, ES Modules and <code>npm run dev</code></li>
+<li class="check"><input type="checkbox" aria-label="Done"> Read and write files with <code>fs/promises</code> and build paths with <code>path.join</code></li>
+<li class="check"><input type="checkbox" aria-label="Done"> Convert callback code to async/await and handle errors with try/catch</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Load config from <code>.env</code> and explain why secrets don't go in Git</li>
+</ul>
+<p><strong>Express</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Create routes for all five methods and read params, query and body</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Write custom middleware, and explain <code>next()</code>, <code>next(err)</code> and why order matters</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Split routes into Router files mounted under prefixes</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Write a 404 handler and a central error handler; throw custom errors with status codes</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Validate input and return useful 400 errors</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Explain the difference between <code>app.js</code> and <code>server.js</code></li>
+</ul>
+<p><strong>REST and MVC</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Design URLs and methods for a new resource (e.g. <code>/api/projects/:id/tasks</code>)</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Choose the right status code for create, delete, invalid input, not logged in, forbidden, not found and duplicate</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Implement pagination, filtering and sorting safely</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Explain what belongs in a model, a controller and a route, and why</li>
+</ul>
+<p><strong>SQL</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Design tables with primary keys, foreign keys, NOT NULL, UNIQUE and the right types</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Write CRUD queries, and never forget WHERE on UPDATE/DELETE</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Write INNER and LEFT joins, including "those with none" queries</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Use GROUP BY with HAVING, and explain the order SQL runs in</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Model one-to-many and many-to-many relationships</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Use a transaction for multi-step changes</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Write a window-function query, such as each user's latest post</li>
+</ul>
+<p><strong>Node + SQL</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Create a connection pool and explain why it beats one connection per request</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Use placeholders everywhere and explain SQL injection with an example</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Read <code>insertId</code> and <code>affectedRows</code>, and turn them into the right HTTP response</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Run a transaction on a dedicated connection: commit, rollback and release</li>
+</ul>
+<p><strong>Cookies, sessions and auth</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Set, read and clear cookies, and explain <code>httpOnly</code>, <code>secure</code> and <code>sameSite</code></li>
+<li class="check"><input type="checkbox" aria-label="Done"> Implement session login and logout with express-session</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Hash and compare passwords with bcrypt</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Implement JWT register, login and a <code>requireAuth</code> middleware from scratch</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Implement role checks (<code>requireRole</code>) and ownership checks (no IDOR)</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Explain sessions vs JWT and when to use each</li>
+</ul>
+<p><strong>Real world</strong></p>
+<ul>
+<li class="check"><input type="checkbox" aria-label="Done"> Build the capstone Notes API from memory (peeking at small details is fine)</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Fix the top 10 errors in the debugging station without searching</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Configure CORS for a separate frontend, with cookies working</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Write supertest tests, including error cases</li>
+<li class="check"><input type="checkbox" aria-label="Done"> Deploy an API with environment variables and a hosted database</li>
+</ul>
+<div class="box key">
+<p class="box-t">When everything is ticked</p>
+<p>You have a solid, job-ready foundation in Node, Express and SQL. Good next steps: <strong>TypeScript</strong>, Prisma or Drizzle in a real project, <strong>Redis</strong> caching, <strong>Docker</strong> in daily use, and a frontend framework (React!) talking to your API.</p>
+</div>
+<h2 id="interview-prep--cheat-sheet">Cheat sheet</h2>
+<h3 id="interview-prep--express">Express</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create app</td>
+<td><code>const app = express()</code></td>
+</tr>
+<tr>
+<td>Parse JSON</td>
+<td><code>app.use(express.json())</code></td>
+</tr>
+<tr>
+<td>Route</td>
+<td><code>app.get("/path/:id", handler)</code></td>
+</tr>
+<tr>
+<td>Router</td>
+<td><code>const r = Router(); app.use("/api/x", r)</code></td>
+</tr>
+<tr>
+<td>Params / query / body</td>
+<td><code>req.params</code>, <code>req.query</code>, <code>req.body</code></td>
+</tr>
+<tr>
+<td>JSON with status</td>
+<td><code>res.status(201).json(obj)</code></td>
+</tr>
+<tr>
+<td>Middleware</td>
+<td><code>(req, res, next) =&gt; { ...; next(); }</code></td>
+</tr>
+<tr>
+<td>Error handler</td>
+<td><code>(err, req, res, next) =&gt; { ... }</code></td>
+</tr>
+<tr>
+<td>Static files</td>
+<td><code>app.use(express.static("public"))</code></td>
+</tr>
+<tr>
+<td>Templates</td>
+<td><code>app.set("view engine", "ejs"); res.render("view", data)</code></td>
+</tr>
+<tr>
+<td>Cookies</td>
+<td><code>res.cookie(name, val, opts)</code>, <code>req.cookies</code>, <code>res.clearCookie(name)</code></td>
+</tr>
+<tr>
+<td>Session</td>
+<td><code>req.session.userId = 1</code>, <code>req.session.destroy()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="interview-prep--sql">SQL</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create</td>
+<td><code>INSERT INTO t (a, b) VALUES (?, ?)</code></td>
+</tr>
+<tr>
+<td>Read</td>
+<td><code>SELECT a, b FROM t WHERE x = ? ORDER BY a LIMIT 10</code></td>
+</tr>
+<tr>
+<td>Update</td>
+<td><code>UPDATE t SET a = ? WHERE id = ?</code></td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><code>DELETE FROM t WHERE id = ?</code></td>
+</tr>
+<tr>
+<td>Join</td>
+<td><code>SELECT … FROM a JOIN b ON b.a_id = a.id</code></td>
+</tr>
+<tr>
+<td>Group</td>
+<td><code>SELECT x, COUNT(*) FROM t GROUP BY x HAVING COUNT(*) &gt; 1</code></td>
+</tr>
+<tr>
+<td>Top N per group</td>
+<td><code>ROW_NUMBER() OVER (PARTITION BY g ORDER BY v DESC)</code></td>
+</tr>
+<tr>
+<td>Transaction</td>
+<td><code>BEGIN; … COMMIT;</code> / <code>ROLLBACK;</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="interview-prep--auth">Auth</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hash a password</td>
+<td><code>await bcrypt.hash(pw, 12)</code></td>
+</tr>
+<tr>
+<td>Check a password</td>
+<td><code>await bcrypt.compare(pw, hash)</code></td>
+</tr>
+<tr>
+<td>Sign a JWT</td>
+<td><code>jwt.sign({ sub, role }, SECRET, { expiresIn: "15m" })</code></td>
+</tr>
+<tr>
+<td>Verify a JWT</td>
+<td><code>jwt.verify(token, SECRET)</code></td>
+</tr>
+<tr>
+<td>Protect a route</td>
+<td><code>router.get("/x", requireAuth, handler)</code></td>
+</tr>
+<tr>
+<td>Role check</td>
+<td><code>requireRole("admin")</code> → 403 if not allowed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="interview-prep--packages-worth-knowing">Packages worth knowing</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>Web framework</td>
+</tr>
+<tr>
+<td><code>mysql2</code> / <code>pg</code> / <code>better-sqlite3</code></td>
+<td>SQL drivers</td>
+</tr>
+<tr>
+<td><code>prisma</code> / <code>drizzle-orm</code> / <code>sequelize</code> / <code>knex</code></td>
+<td>ORMs and query builders</td>
+</tr>
+<tr>
+<td><code>zod</code></td>
+<td>Validation</td>
+</tr>
+<tr>
+<td><code>bcrypt</code> / <code>bcryptjs</code></td>
+<td>Password hashing</td>
+</tr>
+<tr>
+<td><code>jsonwebtoken</code></td>
+<td>JWT</td>
+</tr>
+<tr>
+<td><code>cookie-parser</code> / <code>express-session</code></td>
+<td>Cookies and sessions</td>
+</tr>
+<tr>
+<td><code>helmet</code> / <code>cors</code> / <code>express-rate-limit</code></td>
+<td>Security</td>
+</tr>
+<tr>
+<td><code>multer</code></td>
+<td>File uploads</td>
+</tr>
+<tr>
+<td><code>morgan</code> / <code>pino</code></td>
+<td>Logging</td>
+</tr>
+<tr>
+<td><code>jest</code> or <code>vitest</code> + <code>supertest</code></td>
+<td>Testing</td>
+</tr>
+<tr>
+<td><code>ejs</code></td>
+<td>HTML templates</td>
+</tr>
+</tbody>
+</table>
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Say answers out loud: define → why → example → trade-off.</li>
+<li>The capstone is your "tell me about a project" answer.</li>
+<li>Unticked self-check boxes are your study plan.</li>
+<li>You came here from zero. Look how far the line goes now.</li>
+</ul>
+</div>

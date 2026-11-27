@@ -1,0 +1,165 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What Node.js is, and why it's popular for backends</li>
+<li>How Node handles thousands of users with a single thread</li>
+<li>The event loop, explained with a restaurant, and seen live</li>
+<li>What Node is good at, and what it isn't</li>
+</ul>
+</div>
+<h2 id="what-is-node-js--node-in-one-sentence">Node in one sentence</h2>
+<p><strong>Node.js is a program that runs JavaScript outside the browser</strong>, with extra powers browsers don't have: reading and writing files, talking to databases, and listening for network requests.</p>
+<p>It was created in 2009 by taking <strong>V8</strong>, the super-fast JavaScript engine from Google Chrome, and wrapping it with tools for servers.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>JavaScript in a browser</th>
+<th>JavaScript in Node.js</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs</td>
+<td>Inside a web page</td>
+<td>On your computer or a server</td>
+</tr>
+<tr>
+<td>Can access</td>
+<td>The page (DOM), <code>window</code>, <code>document</code></td>
+<td>Files, network, operating system, <code>process</code></td>
+</tr>
+<tr>
+<td>Can't access</td>
+<td>Your files directly (for safety)</td>
+<td><code>window</code>, <code>document</code> (there's no page)</td>
+</tr>
+<tr>
+<td>Typical job</td>
+<td>Make pages interactive</td>
+<td>Build APIs, servers, tools, scripts</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-node-js--why-companies-use-node">Why companies use Node</h2>
+<ul>
+<li><strong>One language everywhere</strong>: JavaScript on the frontend and the backend, so a team can share code and skills.</li>
+<li><strong>Great at waiting</strong>: perfect for APIs that mostly wait for databases and other services.</li>
+<li><strong>npm</strong>: the biggest library collection in the world. There's a package for almost anything.</li>
+<li><strong>Fast to build with</strong>: Netflix, PayPal, LinkedIn, Uber and Walmart all run Node services.</li>
+</ul>
+<h2 id="what-is-node-js--the-big-idea-one-thread-never-waiting">The big idea: one thread, never waiting</h2>
+<p>Many traditional servers create a separate <strong>thread</strong> (a worker) for each user. Thousands of users = thousands of threads, each mostly sitting idle while waiting for the database.</p>
+<p>Node uses <strong>one main thread</strong> for your JavaScript, plus a smart system that hands slow work (files, network, database) to the operating system and a small helper pool, then picks up the results when they're ready.</p>
+<div class="box analogy">
+<p class="box-t">Think of one brilliant waiter</p>
+<p>A restaurant with one waiter sounds slow. But this waiter never stands still: they take an order, hand it to the kitchen, take the next order, deliver a ready dish, clear a table… The <strong>kitchen</strong> (the operating system and helper threads) does the slow cooking. As long as the waiter never stops to cook something themselves, one waiter can serve a huge restaurant.</p>
+</div>
+<h2 id="what-is-node-js--the-event-loop">The event loop</h2>
+<p>The <strong>event loop</strong> is how that one waiter decides what to do next. Here's the simplified picture:</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 315" width="680" height="315"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="15" width="215" height="165" rx="10" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="6 5"/><text xml:space="preserve" x="25" y="31" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="700" fill="#475569">CALL STACK  (one thread)</text><rect x="35" y="45" width="175" height="34" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="122.5" y="66.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#ffffff">console.log(&quot;hi&quot;)</text><rect x="35" y="85" width="175" height="34" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="122.5" y="106.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#ffffff">handleRequest()</text><rect x="35" y="125" width="175" height="34" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="122.5" y="146.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#ffffff">main()</text><rect x="455" y="25" width="210" height="85" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="560.0" y="57.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#334155">Node APIs / OS</text><text x="560.0" y="73.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#334155" opacity="0.85">timers, files, network,</text><text x="560.0" y="87.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#334155" opacity="0.85">database sockets (slow work)</text><rect x="445" y="150" width="230" height="155" rx="10" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="6 5"/><text xml:space="preserve" x="455" y="166" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="700" fill="#475569">QUEUES</text><rect x="460" y="175" width="200" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="560.0" y="198.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4c1d95">Microtasks</text><text x="560.0" y="214.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#4c1d95" opacity="0.85">.then() · after await</text><rect x="460" y="240" width="200" height="52" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="560.0" y="263.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#7c2d12">Tasks</text><text x="560.0" y="279.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#7c2d12" opacity="0.85">setTimeout · I/O callbacks</text><rect x="15" y="215" width="215" height="80" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="122.5" y="245.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0b4f66">Event loop</text><text x="122.5" y="261.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#0b4f66" opacity="0.85">is the stack empty?</text><text x="122.5" y="275.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#0b4f66" opacity="0.85">then move the next callback</text><path d="M210.0,102.0 L330.0,102.0 L330.0,76.0 L455.0,76.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><rect x="329.6" y="67.5" width="125.9" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="392.5" y="79.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">1. start async work</text><path d="M560.0,110.0 L560.0,168.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><rect x="472.6" y="130.5" width="174.7" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="560.0" y="142.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">2. done: queue the callback</text><path d="M460.0,201.0 L330.0,201.0 L330.0,232.0 L234.0,232.0" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#a3)"/><rect x="316.8" y="192.5" width="156.4" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="395.0" y="204.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#7c3aed">3a. ALL microtasks first</text><path d="M460.0,266.0 L234.0,266.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="290.1" y="257.5" width="113.7" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="347.0" y="269.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#f97316">3b. then one task</text><path d="M122.0,215.0 L122.0,184.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><text xml:space="preserve" x="130" y="202" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#087ea4">4. run it on the stack</text></svg></div><figcaption>Synchronous code runs first on the call stack. Finished async tasks wait in queues; the event loop moves them onto the stack when it's empty. Promise callbacks (microtasks) go before timers.</figcaption></figure>
+
+<ol>
+<li><strong>Call stack</strong>: the code running right now. Node runs your file top to bottom.</li>
+<li><strong>Slow tasks</strong> (timers, file reads, database queries, network) are handed off. Node doesn't wait.</li>
+<li>When a slow task finishes, its callback joins a <strong>queue</strong>.</li>
+<li><strong>Whenever the call stack is empty</strong>, the event loop takes the next callback from a queue and runs it.</li>
+<li><strong>Microtasks first</strong>: Promise callbacks (<code>.then</code>, code after <code>await</code>) jump ahead of timers and I/O callbacks.</li>
+</ol>
+<p>Predict the order, then press play:</p>
+<div class="demo" data-demo="eventloop" data-arg=""></div>
+
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"A"</span><span class="p">);</span>
+<span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"B (timer)"</span><span class="p">),</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span>
+<span class="nb">Promise</span><span class="p">.</span><span class="nx">resolve</span><span class="p">().</span><span class="nx">then</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"C (promise)"</span><span class="p">));</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"D"</span><span class="p">);</span>
+<span class="c1">// Output: A, D, C (promise), B (timer)</span>
+</code></pre></div>
+
+<p>Even with <code>0</code> milliseconds, the timer waits until the current code <strong>and</strong> all microtasks are finished.</p>
+<h2 id="what-is-node-js--the-golden-rule-don-t-block-the-event-loop">The golden rule: don't block the event loop</h2>
+<p>Because there's only <strong>one</strong> waiter, if your code does something <strong>slow and synchronous</strong> (a giant calculation, <code>readFileSync</code> on a huge file, a loop over millions of items), <strong>everyone else waits</strong>. No other request can be answered until it's done.</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/slow"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">5000</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w">   </span><span class="c1">// ❌ busy-wait 5 seconds: the whole server freezes</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"done"</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p>You'll see this for yourself in station 9 ("Streams and blocking").</p>
+<h2 id="what-is-node-js--what-node-is-good-and-less-good-at">What Node is good and less good at</h2>
+<table>
+<thead>
+<tr>
+<th>Great for</th>
+<th>Less ideal for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST and GraphQL APIs</td>
+<td>Heavy number-crunching (video encoding, machine learning training)</td>
+</tr>
+<tr>
+<td>Real-time apps: chat, live dashboards, games (WebSockets)</td>
+<td>Long CPU-bound tasks on the main thread (use worker threads or another service)</td>
+</tr>
+<tr>
+<td>Streaming data (uploads, video)</td>
+<td></td>
+</tr>
+<tr>
+<td>Command-line tools and scripts</td>
+<td></td>
+</tr>
+<tr>
+<td>Server-side rendering (Next.js runs on Node)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-node-js--running-node-code">Running Node code</h2>
+<div class="hl"><pre><span></span><code>node<span class="w"> </span>app.js<span class="w">              </span><span class="c1"># run a file</span>
+node<span class="w"> </span>--watch<span class="w"> </span>app.js<span class="w">      </span><span class="c1"># run it and restart automatically when you save (Node 22+)</span>
+node<span class="w">                     </span><span class="c1"># open the REPL playground</span>
+</code></pre></div>
+
+<p>Two values exist in every Node file (with CommonJS modules, explained next station):</p>
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">);</span><span class="w">    </span><span class="c1">// the folder this file is in</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">__filename</span><span class="p">);</span><span class="w">   </span><span class="c1">// the full path of this file</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">version</span><span class="p">);</span><span class="w">   </span><span class="c1">// which Node version is running</span>
+</code></pre></div>
+
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What is Node.js?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A new programming language</button>
+<button class="opt" type="button" data-i="1">A runtime that runs JavaScript outside the browser, built on Chrome's V8 engine</button>
+<button class="opt" type="button" data-i="2">A database</button>
+</div><p class="exp" hidden>Node runs JavaScript on servers and computers, with access to files and the network.</p></div>
+<div class="q" data-correct="1"><p class="qt">How does Node serve many users with one main thread?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It creates a new thread for every user</button>
+<button class="opt" type="button" data-i="1">It hands slow I/O to the system and uses the event loop to run callbacks when results are ready</button>
+<button class="opt" type="button" data-i="2">It doesn't; it handles one user at a time</button>
+</div><p class="exp" hidden>The single thread never waits for I/O; it keeps handling other work.</p></div>
+<div class="q" data-correct="1"><p class="qt">In what order do these print: log("A"); setTimeout(log B, 0); Promise.then(log C); log("D")?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A, B, C, D</button>
+<button class="opt" type="button" data-i="1">A, D, C, B</button>
+<button class="opt" type="button" data-i="2">A, C, D, B</button>
+</div><p class="exp" hidden>Synchronous code first, then microtasks (Promises), then timers.</p></div>
+<div class="q" data-correct="1"><p class="qt">What's the worst thing you can do in a Node server?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Use async/await</button>
+<button class="opt" type="button" data-i="1">Run a long synchronous task that blocks the event loop</button>
+<button class="opt" type="button" data-i="2">Use console.log</button>
+</div><p class="exp" hidden>While the one thread is busy, no other request can be answered.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Node = JavaScript outside the browser, on V8, with files, network and OS access.</li>
+<li>One main thread + the event loop: start slow tasks, keep working, run callbacks when they finish.</li>
+<li>Order: synchronous code → microtasks (Promises/await) → timers and I/O callbacks.</li>
+<li>Never block the event loop with long synchronous work.</li>
+<li><code>node --watch app.js</code> restarts on save.</li>
+</ul>
+</div>

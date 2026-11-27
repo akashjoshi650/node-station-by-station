@@ -1,0 +1,336 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>A calm, repeatable way to find any bug</li>
+<li>How to read a stack trace</li>
+<li>Debugging with the VS Code debugger instead of console.log everywhere</li>
+<li>A dictionary of the errors you'll actually see, with their fixes</li>
+<li>The 15 mistakes almost every beginner makes</li>
+</ul>
+</div>
+<h2 id="debugging--the-debugging-method">The debugging method</h2>
+<ol>
+<li><strong>Read the whole error message.</strong> Really read it. 80% of the time it tells you exactly what's wrong.</li>
+<li><strong>Find the first line of the stack trace that's in <em>your</em> code.</strong></li>
+<li><strong>Reproduce it</strong>: find the smallest request or input that causes it.</li>
+<li><strong>Check your assumptions</strong>: log or inspect the values right before the failing line. What is <code>req.body</code>, really?</li>
+<li><strong>Change one thing at a time</strong>, then test again.</li>
+<li><strong>Search the exact error text</strong> (in quotes) if you're stuck, then read the answer, don't just paste it.</li>
+</ol>
+<div class="box analogy">
+<p class="box-t">A doctor, not a guesser</p>
+<p>A good doctor doesn't prescribe random medicine. They ask where it hurts, run a test, and narrow it down. Changing code randomly until it works means you'll never know why it broke, and it'll break again.</p>
+</div>
+<h2 id="debugging--reading-a-stack-trace">Reading a stack trace</h2>
+<div class="hl"><pre><span></span><code>TypeError: Cannot read properties of undefined (reading 'title')
+    at createNote (/app/src/controllers/noteController.js:18:29)      ← your code: start here
+    at Layer.handle (/app/node_modules/router/lib/layer.js:152:17)    ← Express internals: skip
+    at next (/app/node_modules/router/lib/route.js:157:13)
+</code></pre></div>
+
+<ul>
+<li><strong>Line 1</strong>: the error <strong>type</strong> and <strong>message</strong>: something was <code>undefined</code>, and we tried to read <code>.title</code> from it.</li>
+<li><strong>The first line in your files</strong>: <code>noteController.js</code>, line <strong>18</strong>, column 29.</li>
+<li>Ignore the <code>node_modules</code> lines unless your code isn't in the trace at all.</li>
+</ul>
+<p>Here, <code>req.body</code> was <code>undefined</code>, so <code>req.body.title</code> crashed. Why? <code>express.json()</code> is missing, or the request didn't send <code>Content-Type: application/json</code>.</p>
+<h2 id="debugging--better-than-console-log-the-debugger">Better than console.log: the debugger</h2>
+<p><code>console.log</code> works, but the debugger lets you <strong>pause</strong> your app on any line and look at every variable.</p>
+<ol>
+<li>In VS Code, click left of a line number to set a <strong>breakpoint</strong> (a red dot).</li>
+<li>Open the Run and Debug panel → <strong>JavaScript Debug Terminal</strong>.</li>
+<li>Run <code>npm run dev</code> in that terminal.</li>
+<li>Send a request. The app <strong>pauses</strong> on your line. Hover over variables, look at the Variables panel, step line by line (F10), step into functions (F11).</li>
+</ol>
+<p>Or start Node with the inspector and open <code>chrome://inspect</code> in Chrome:</p>
+<div class="hl"><pre><span></span><code>node<span class="w"> </span>--inspect<span class="w"> </span>src/server.js
+</code></pre></div>
+
+<p>Add <code>debugger;</code> in your code to pause there whenever the debugger is attached.</p>
+<h3 id="debugging--smarter-logging">Smarter logging</h3>
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">({</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="nx">params</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// label your values</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">table</span><span class="p">(</span><span class="nx">rows</span><span class="p">);</span><span class="w">                                   </span><span class="c1">// arrays of objects as a table</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">dir</span><span class="p">(</span><span class="nx">obj</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">depth</span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">});</span><span class="w">                     </span><span class="c1">// see deeply nested objects</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">time</span><span class="p">(</span><span class="s2">"query"</span><span class="p">);</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">timeEnd</span><span class="p">(</span><span class="s2">"query"</span><span class="p">);</span><span class="w">   </span><span class="c1">// how long it took</span>
+</code></pre></div>
+
+<p>Log SQL in development: Prisma's <code>log: ["query"]</code>, or print the SQL string and params before running them.</p>
+<h2 id="debugging--the-error-dictionary">The error dictionary</h2>
+<h3 id="debugging--starting-the-server">Starting the server</h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Error: Cannot find module 'express'</code></td>
+<td>Package not installed</td>
+<td><code>npm install</code> (are you in the right folder?)</td>
+</tr>
+<tr>
+<td><code>Cannot find module './routes/notes'</code></td>
+<td>Wrong path, or (ES Modules) missing <code>.js</code></td>
+<td>Check the path and spelling; ESM imports need <code>./notes.js</code></td>
+</tr>
+<tr>
+<td><code>SyntaxError: Cannot use import statement outside a module</code></td>
+<td>Using <code>import</code> in CommonJS</td>
+<td>Add <code>"type": "module"</code> to package.json, or use <code>require</code></td>
+</tr>
+<tr>
+<td><code>ReferenceError: require is not defined in ES module scope</code></td>
+<td>Using <code>require</code> in an ES Module</td>
+<td>Use <code>import</code>, or remove <code>"type": "module"</code></td>
+</tr>
+<tr>
+<td><code>Error: listen EADDRINUSE: address already in use :::3000</code></td>
+<td>Something already uses port 3000 (often your old server)</td>
+<td>Stop the other process, or use another <code>PORT</code>. Find it: <code>npx kill-port 3000</code></td>
+</tr>
+<tr>
+<td><code>node: .env: not found</code></td>
+<td><code>--env-file=.env</code> but no .env file</td>
+<td>Copy <code>.env.example</code> to <code>.env</code></td>
+</tr>
+<tr>
+<td><code>ReferenceError: __dirname is not defined</code></td>
+<td>ES Modules don't have it</td>
+<td><code>import.meta.dirname</code> (Node 20.11+)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="debugging--database">Database</h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ECONNREFUSED 127.0.0.1:3306</code> (or <code>:5432</code>)</td>
+<td>Database isn't running or wrong host/port</td>
+<td>Start MySQL/Postgres; check <code>DB_HOST</code>, <code>DB_PORT</code></td>
+</tr>
+<tr>
+<td><code>ER_ACCESS_DENIED_ERROR</code> / <code>password authentication failed</code></td>
+<td>Wrong username or password</td>
+<td>Check <code>.env</code> values</td>
+</tr>
+<tr>
+<td><code>ER_BAD_DB_ERROR: Unknown database</code> / <code>database "x" does not exist</code></td>
+<td>Database not created</td>
+<td>Run <code>schema.sql</code> / <code>CREATE DATABASE</code></td>
+</tr>
+<tr>
+<td><code>ER_NO_SUCH_TABLE</code> / <code>relation "notes" does not exist</code></td>
+<td>Table missing</td>
+<td>Run the schema or migrations</td>
+</tr>
+<tr>
+<td><code>ER_DUP_ENTRY</code> / code <code>23505</code></td>
+<td>Duplicate value in a UNIQUE column</td>
+<td>Return 409 (expected, not a bug)</td>
+</tr>
+<tr>
+<td><code>ER_PARSE_ERROR</code> / <code>syntax error at or near</code></td>
+<td>Broken SQL</td>
+<td>Print the SQL; look just before the position it mentions</td>
+</tr>
+<tr>
+<td><code>ER_NO_REFERENCED_ROW_2</code> / <code>23503</code></td>
+<td>Foreign key points to a row that doesn't exist</td>
+<td>Check the id exists first; return 400/404</td>
+</tr>
+<tr>
+<td><code>Incorrect arguments to mysqld_stmt_execute</code></td>
+<td><code>pool.execute</code> with LIMIT values as strings</td>
+<td>Convert to numbers, or use <code>pool.query</code></td>
+</tr>
+<tr>
+<td>Queries hang forever</td>
+<td>Pool exhausted: connections not released</td>
+<td><code>release()</code> in <code>finally</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="debugging--requests-and-responses">Requests and responses</h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>req.body</code> is <code>undefined</code></td>
+<td>No body parser, or wrong Content-Type</td>
+<td><code>app.use(express.json())</code> before routes; send <code>Content-Type: application/json</code></td>
+</tr>
+<tr>
+<td><code>ERR_HTTP_HEADERS_SENT: Cannot set headers after they are sent</code></td>
+<td>Two responses for one request</td>
+<td><code>return res.status(...).json(...)</code> in early exits</td>
+</tr>
+<tr>
+<td>Request hangs, no response</td>
+<td>A middleware didn't call <code>next()</code> or respond</td>
+<td>Every path must do one or the other</td>
+</tr>
+<tr>
+<td><code>404</code> for a route that exists</td>
+<td>Wrong method, path typo, router mounted at a different prefix, or route registered after the 404 handler</td>
+<td>Check <code>app.use("/api/notes", router)</code> + <code>router.get("/")</code> = <code>/api/notes</code></td>
+</tr>
+<tr>
+<td><code>SyntaxError: Unexpected token … in JSON</code></td>
+<td>The client sent invalid JSON</td>
+<td>Your error handler should return 400</td>
+</tr>
+<tr>
+<td>CORS error in the browser console</td>
+<td>Server didn't allow that origin</td>
+<td><code>cors({ origin: "http://localhost:5173", credentials: true })</code></td>
+</tr>
+<tr>
+<td>Cookie not being sent</td>
+<td>Cross-origin without credentials, or <code>secure</code> on plain http</td>
+<td><code>credentials: "include"</code>, check <code>sameSite</code>/<code>secure</code></td>
+</tr>
+<tr>
+<td><code>PathError: Missing parameter name</code> (Express 5)</td>
+<td>Old Express 4 path like <code>*</code> or <code>/:id?</code></td>
+<td><code>/*splat</code>, <code>/{:id}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="debugging--auth">Auth</h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Means</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JsonWebTokenError: invalid signature</code></td>
+<td>Token signed with a different secret</td>
+<td>Same <code>JWT_SECRET</code> everywhere; log in again</td>
+</tr>
+<tr>
+<td><code>TokenExpiredError: jwt expired</code></td>
+<td>Token is too old</td>
+<td>Log in again / refresh token</td>
+</tr>
+<tr>
+<td><code>secretOrPrivateKey must have a value</code></td>
+<td><code>JWT_SECRET</code> missing</td>
+<td>Check <code>.env</code> is loaded</td>
+</tr>
+<tr>
+<td><code>bcrypt.compare</code> always false</td>
+<td>Comparing with the wrong column, or the password was stored unhashed</td>
+<td>Compare against <code>password_hash</code>; re-register</td>
+</tr>
+</tbody>
+</table>
+<h3 id="debugging--javascript-itself">JavaScript itself</h3>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Usually</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TypeError: Cannot read properties of undefined (reading 'x')</code></td>
+<td>The thing before <code>.x</code> is undefined: a missing <code>await</code>, a typo, or no matching row (<code>rows[0]</code>)</td>
+</tr>
+<tr>
+<td><code>TypeError: x is not a function</code></td>
+<td>Wrong import (default vs named), or a typo</td>
+</tr>
+<tr>
+<td><code>ReferenceError: x is not defined</code></td>
+<td>Misspelled, or not imported/declared</td>
+</tr>
+<tr>
+<td><code>[object Promise]</code> printed or saved</td>
+<td>Missing <code>await</code></td>
+</tr>
+<tr>
+<td><code>UnhandledPromiseRejection</code></td>
+<td>An async error nobody caught</td>
+</tr>
+</tbody>
+</table>
+<h2 id="debugging--the-15-classic-beginner-mistakes">The 15 classic beginner mistakes</h2>
+<ol>
+<li><strong>Forgetting <code>await</code></strong>: you get a Promise instead of rows.</li>
+<li><strong><code>express.json()</code> after the routes</strong>, or not at all.</li>
+<li><strong>Two responses</strong> in one handler (missing <code>return</code>).</li>
+<li><strong>Gluing user input into SQL</strong> instead of using placeholders.</li>
+<li><strong>Comparing <code>req.params.id</code> (a string) with <code>===</code> to a number.</strong></li>
+<li><strong>Forgetting <code>next()</code></strong> in middleware.</li>
+<li><strong>Error handler with 3 parameters</strong> instead of 4, or registered before the routes.</li>
+<li><strong>Storing plain passwords</strong>, or returning <code>password_hash</code> in responses.</li>
+<li><strong>No ownership check</strong>: <code>WHERE id = ?</code> without <code>AND user_id = ?</code>.</li>
+<li><strong>Committing <code>.env</code></strong> to GitHub.</li>
+<li><strong>Not releasing pooled connections</strong> in transactions.</li>
+<li><strong><code>UPDATE</code>/<code>DELETE</code> without <code>WHERE</code>.</strong></li>
+<li><strong><code>SELECT *</code> everywhere</strong>, leaking columns you didn't mean to send.</li>
+<li><strong>Trusting the frontend's validation</strong> and skipping server validation.</li>
+<li><strong>Ignoring the error message</strong> and changing random things.</li>
+</ol>
+<div class="box tip">
+<p class="box-t">Rubber-duck debugging</p>
+<p>Explain the bug out loud, line by line, to a rubber duck (or a patient friend). Half the time you find it mid-sentence, because explaining forces you to check every assumption.</p>
+</div>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Break your capstone on purpose, one at a time, and read the error before fixing it:
+1. Remove <code>app.use(express.json())</code>.
+2. Remove one <code>await</code> in a model.
+3. Stop your MySQL server and start the app.
+4. Put a wrong <code>JWT_SECRET</code> in <code>.env</code>, restart, and use an old token.
+5. Set a breakpoint in <code>createNote</code> and inspect <code>req.valid.body</code> in the debugger.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Where should you start reading a stack trace?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The last line</button>
+<button class="opt" type="button" data-i="1">The first line that points to your own files</button>
+</div><p class="exp" hidden>node_modules lines are usually just Express calling your code.</p></div>
+<div class="q" data-correct="1"><p class="qt">You see EADDRINUSE :::3000. What's wrong?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The database is down</button>
+<button class="opt" type="button" data-i="1">Another process (often your old server) is already using port 3000</button>
+</div><p class="exp" hidden>Stop it or pick another port.</p></div>
+<div class="q" data-correct="1"><p class="qt">Your log shows [object Promise] instead of data. Likely cause?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A database error</button>
+<button class="opt" type="button" data-i="1">A missing await</button>
+</div><p class="exp" hidden>Async functions return Promises; await unwraps them.</p></div>
+<div class="q" data-correct="1"><p class="qt">Queries start hanging after a while. Common cause?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Too much data</button>
+<button class="opt" type="button" data-i="1">Connections taken from the pool are never released</button>
+</div><p class="exp" hidden>Release in a finally block.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Read the full error, find the first stack line in your code, reproduce, inspect values, change one thing.</li>
+<li>Use the VS Code JavaScript Debug Terminal and breakpoints; label your logs.</li>
+<li>Most errors are: missing package/path, database not running or wrong credentials, missing body parser, double responses, missing await, missing next().</li>
+<li>Keep this station open while you build: it's a lookup table.</li>
+</ul>
+</div>

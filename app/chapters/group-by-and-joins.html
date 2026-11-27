@@ -1,0 +1,259 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Aggregate functions: COUNT, SUM, AVG, MIN, MAX</li>
+<li>GROUP BY to get one result per group, and HAVING to filter groups</li>
+<li>Why data is split across tables, and how JOINs put it back together</li>
+<li>INNER, LEFT, RIGHT and self joins, explained with pictures</li>
+<li>Many-to-many relationships with a join table</li>
+</ul>
+</div>
+<h2 id="group-by-and-joins--aggregates-one-answer-from-many-rows">Aggregates: one answer from many rows</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w">                        </span><span class="c1">-- how many users</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">city</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span><span class="w">                     </span><span class="c1">-- how many have a city (ignores NULL)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">stock</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="p">;</span><span class="w">                   </span><span class="c1">-- total items in stock</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="p">;</span><span class="w">                   </span><span class="c1">-- average price</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">MIN</span><span class="p">(</span><span class="n">price</span><span class="p">),</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">products</span><span class="p">;</span><span class="w">       </span><span class="c1">-- cheapest and most expensive</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">age</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_age</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="group-by-and-joins--group-by-one-result-per-group">GROUP BY: one result per group</h2>
+<p>"How many users in <strong>each</strong> city?"</p>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">users</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">users</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">city</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>city</th>
+<th>users</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delhi</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Mumbai</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Pune</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<div class="box analogy">
+<p class="box-t">Sorting laundry into baskets</p>
+<p>GROUP BY puts rows into baskets that share a value (one basket per city). Then aggregate functions answer a question <strong>per basket</strong>: how many items, the total weight, the heaviest one. You get one row per basket.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="c1">-- average price and number of products in each category</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">category</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">products</span><span class="p">,</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">price</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">avg_price</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">products</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">category</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">The GROUP BY rule</p>
+<p>Every column in <code>SELECT</code> must either be <strong>in the GROUP BY</strong> or <strong>inside an aggregate</strong>. <code>SELECT city, name, COUNT(*) ... GROUP BY city</code> is an error in PostgreSQL (which name? there are 3 in Delhi), and gives a random name in old MySQL modes.</p>
+</div>
+<h2 id="group-by-and-joins--having-filtering-groups">HAVING: filtering groups</h2>
+<p><code>WHERE</code> filters <strong>rows before</strong> grouping. <code>HAVING</code> filters <strong>groups after</strong> grouping.</p>
+<div class="hl"><pre><span></span><code><span class="c1">-- cities with at least 2 users aged over 20</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">users</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">users</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">20</span><span class="w">                 </span><span class="c1">-- 1. throw away rows first</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">city</span><span class="w">                  </span><span class="c1">-- 2. make baskets</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">2</span><span class="w">           </span><span class="c1">-- 3. throw away small baskets</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="group-by-and-joins--why-split-data-into-tables">Why split data into tables?</h2>
+<p>Imagine putting everything in one table:</p>
+<table>
+<thead>
+<tr>
+<th>note_id</th>
+<th>title</th>
+<th>user_name</th>
+<th>user_email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Learn SQL</td>
+<td>Asha</td>
+<td>asha@example.com</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Buy milk</td>
+<td>Asha</td>
+<td>asha@example.com</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Gym</td>
+<td>Ravi</td>
+<td>ravi@example.com</td>
+</tr>
+</tbody>
+</table>
+<p>If Asha changes her email, you must update <strong>every</strong> note row, and if you miss one, the data disagrees with itself. So we store users once in <code>users</code>, and each note just keeps <code>user_id</code>. A <strong>JOIN</strong> combines them back when we read.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="20" width="140" height="26" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="85.0" y="36.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">users</text><rect x="15" y="46" width="140" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="85.0" y="62.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">1 Asha</text><rect x="15" y="72" width="140" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="85.0" y="88.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">2 Ravi</text><rect x="15" y="98" width="140" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="85.0" y="114.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">3 Meera</text><rect x="15" y="160" width="140" height="26" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="85.0" y="176.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">notes (user_id)</text><rect x="15" y="186" width="140" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="85.0" y="202.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">10  1  SQL</text><rect x="15" y="212" width="140" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="85.0" y="228.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">11  1  Gym</text><rect x="15" y="238" width="140" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="85.0" y="254.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">12  2  Milk</text><text xml:space="preserve" x="85" y="290" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">Meera has no notes</text><text xml:space="preserve" x="330" y="24" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#087ea4">users INNER JOIN notes</text><rect x="250" y="34" width="160" height="26" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="330.0" y="50.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">name · title</text><rect x="250" y="60" width="160" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="330.0" y="76.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">Asha  SQL</text><rect x="250" y="86" width="160" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="330.0" y="102.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">Asha  Gym</text><rect x="250" y="112" width="160" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="330.0" y="128.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">Ravi  Milk</text><text xml:space="preserve" x="330" y="160" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">only matching rows</text><text xml:space="preserve" x="560" y="24" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#7c3aed">users LEFT JOIN notes</text><rect x="480" y="34" width="160" height="26" rx="0" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="560.0" y="50.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">name · title</text><rect x="480" y="60" width="160" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="560.0" y="76.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">Asha  SQL</text><rect x="480" y="86" width="160" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="560.0" y="102.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">Asha  Gym</text><rect x="480" y="112" width="160" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="560.0" y="128.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#1e293b">Ravi  Milk</text><rect x="480" y="138" width="160" height="26" rx="0" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/><text x="560.0" y="154.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#7f1d1d">Meera NULL</text><text xml:space="preserve" x="560" y="186" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">every user kept;</text><text xml:space="preserve" x="560" y="200" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">no match → NULL</text><path d="M155.0,100.0 L246.0,100.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><path d="M155.0,210.0 L440.0,210.0 L440.0,120.0 L476.0,120.0" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#a3)"/><text xml:space="preserve" x="450" y="260" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11.5" font-weight="400" fill="#475569">ON notes.user_id = users.id</text></svg></div><figcaption>INNER JOIN keeps only matches; LEFT JOIN keeps every row from the left table and fills missing matches with NULL.</figcaption></figure>
+
+<h2 id="group-by-and-joins--inner-join-only-matching-rows">INNER JOIN: only matching rows</h2>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">users</span><span class="p">.</span><span class="n">name</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">notes</span>
+<span class="k">INNER</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">users</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">notes</span><span class="p">.</span><span class="n">user_id</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Use <strong>table aliases</strong> to keep it short:</p>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">email</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">n</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">user_id</span><span class="w">        </span><span class="c1">-- JOIN means INNER JOIN</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Delhi'</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+
+<p>The <code>ON</code> part says <strong>how</strong> the rows match: the note's <code>user_id</code> equals the user's <code>id</code>.</p>
+<h2 id="group-by-and-joins--left-join-keep-everything-from-the-left">LEFT JOIN: keep everything from the left</h2>
+<p>"Show <strong>every</strong> user and how many notes they have, including users with <strong>zero</strong> notes."</p>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">n</span><span class="p">.</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">note_count</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">u</span>
+<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">user_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">id</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">name</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">note_count</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+
+<p>With <code>INNER JOIN</code>, users without notes would disappear. With <code>LEFT JOIN</code> they stay, with <code>NULL</code> in the notes columns, and <code>COUNT(n.id)</code> counts 0 for them.</p>
+<div class="box tip">
+<p class="box-t">COUNT(*) vs COUNT(column) after a LEFT JOIN</p>
+<p><code>COUNT(*)</code> counts rows, so a user with no notes still counts as <strong>1</strong>. <code>COUNT(n.id)</code> ignores NULLs, so it correctly counts <strong>0</strong>.</p>
+</div>
+<p>Find rows with <strong>no</strong> match (a classic interview question):</p>
+<div class="hl"><pre><span></span><code><span class="c1">-- users who never wrote a note</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">name</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="n">u</span>
+<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">user_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="p">.</span><span class="n">id</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="group-by-and-joins--the-other-joins">The other joins</h2>
+<table>
+<thead>
+<tr>
+<th>Join</th>
+<th>Keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INNER JOIN</code></td>
+<td>Only rows that match on both sides</td>
+</tr>
+<tr>
+<td><code>LEFT JOIN</code></td>
+<td>All rows from the left table + matches (NULL where none)</td>
+</tr>
+<tr>
+<td><code>RIGHT JOIN</code></td>
+<td>All rows from the right table + matches (just a LEFT JOIN flipped; rarely used)</td>
+</tr>
+<tr>
+<td><code>FULL OUTER JOIN</code></td>
+<td>All rows from both sides (PostgreSQL; MySQL doesn't have it)</td>
+</tr>
+<tr>
+<td><code>CROSS JOIN</code></td>
+<td>Every row with every row (a "multiplication table"; rarely what you want)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-by-and-joins--self-join-a-table-joined-to-itself">Self join: a table joined to itself</h3>
+<div class="hl"><pre><span></span><code><span class="c1">-- employees and their managers, from one table</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">employee</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">manager</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="n">e</span>
+<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">manager_id</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="group-by-and-joins--many-to-many-a-join-table">Many-to-many: a join table</h2>
+<p>A note can have many tags; a tag belongs to many notes. Neither table can hold "the" other id, so we add a <strong>join table</strong> (also called a junction or pivot table):</p>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">id</span><span class="w">   </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">  </span><span class="n">name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">UNIQUE</span>
+<span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">note_tags</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">note_id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">notes</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
+<span class="w">  </span><span class="n">tag_id</span><span class="w">  </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">tags</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
+<span class="w">  </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">note_id</span><span class="p">,</span><span class="w"> </span><span class="n">tag_id</span><span class="p">)</span><span class="w">          </span><span class="c1">-- the same tag can't be added twice to a note</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">-- every note with its tags</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">tag</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="n">n</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">note_tags</span><span class="w"> </span><span class="n">nt</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">nt</span><span class="p">.</span><span class="n">note_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">id</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="n">t</span><span class="w">       </span><span class="k">ON</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nt</span><span class="p">.</span><span class="n">tag_id</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">n</span><span class="p">.</span><span class="n">title</span><span class="p">;</span>
+
+<span class="c1">-- how many notes per tag</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">notes</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">tags</span><span class="w"> </span><span class="n">t</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">note_tags</span><span class="w"> </span><span class="n">nt</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">nt</span><span class="p">.</span><span class="n">tag_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">id</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">name</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="group-by-and-joins--practise">Practise</h2>
+<p>This playground has <code>users</code>, <code>notes</code>, <code>tags</code>, <code>note_tags</code>, <code>products</code>, <code>orders</code> and <code>order_items</code>. Try the samples, then the exercises below.</p>
+<div class="demo" data-demo="sql" data-arg="joins"></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Count the products in each category, most first.</li>
+<li>Show each note's title with its author's name.</li>
+<li>Show every user and their number of notes, including users with 0.</li>
+<li>List users who have never placed an order.</li>
+<li>For each order, show the order id, the customer's name and the total (<code>SUM(quantity * unit_price)</code> from order_items).</li>
+<li>Show categories whose average price is above 1000.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">WHERE vs HAVING?</p><div class="opts">
+<button class="opt" type="button" data-i="0">They're the same</button>
+<button class="opt" type="button" data-i="1">WHERE filters rows before grouping; HAVING filters groups after</button>
+</div><p class="exp" hidden>Use HAVING for conditions on aggregates like COUNT(*).</p></div>
+<div class="q" data-correct="1"><p class="qt">You want every user, even those without notes. Which join?</p><div class="opts">
+<button class="opt" type="button" data-i="0">INNER JOIN</button>
+<button class="opt" type="button" data-i="1">users LEFT JOIN notes</button>
+<button class="opt" type="button" data-i="2">CROSS JOIN</button>
+</div><p class="exp" hidden>LEFT JOIN keeps every row from the left table.</p></div>
+<div class="q" data-correct="1"><p class="qt">After that LEFT JOIN, which counts 0 for users without notes?</p><div class="opts">
+<button class="opt" type="button" data-i="0">COUNT(*)</button>
+<button class="opt" type="button" data-i="1">COUNT(n.id)</button>
+</div><p class="exp" hidden>COUNT(column) ignores NULLs.</p></div>
+<div class="q" data-correct="1"><p class="qt">How do you model "notes have many tags, tags have many notes"?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A tags column holding "a,b,c"</button>
+<button class="opt" type="button" data-i="1">A join table note_tags(note_id, tag_id)</button>
+</div><p class="exp" hidden>Many-to-many always needs a join table.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>COUNT, SUM, AVG, MIN, MAX turn many rows into one value.</li>
+<li><code>GROUP BY</code> gives one row per group; every selected column is grouped or aggregated.</li>
+<li><code>WHERE</code> filters rows, <code>HAVING</code> filters groups.</li>
+<li>Store things once and link with ids; <code>JOIN ... ON a.id = b.a_id</code> puts them back together.</li>
+<li>INNER = matches only; LEFT = all of the left + matches; <code>LEFT JOIN ... WHERE right.id IS NULL</code> finds "has none".</li>
+<li>Many-to-many → a join table with two foreign keys.</li>
+</ul>
+</div>

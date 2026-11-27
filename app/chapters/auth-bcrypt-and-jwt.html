@@ -1,0 +1,342 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Authentication vs authorization (who you are vs what you may do)</li>
+<li>Storing passwords safely with bcrypt hashing</li>
+<li>JSON Web Tokens (JWT): what's inside one, and how signing works</li>
+<li>A full register / login / protected-route flow with JWT</li>
+<li>Roles, refresh tokens, and choosing between sessions and JWT</li>
+</ul>
+</div>
+<h2 id="auth-bcrypt-and-jwt--two-words-that-sound-alike">Two words that sound alike</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Authentication</th>
+<th>Authorization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td><strong>Who are you?</strong></td>
+<td><strong>What are you allowed to do?</strong></td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Logging in with email + password</td>
+<td>Only admins can delete users; you can only edit <strong>your</strong> notes</td>
+</tr>
+<tr>
+<td>Failure status</td>
+<td><strong>401</strong> Unauthorized (really "unauthenticated")</td>
+<td><strong>403</strong> Forbidden</td>
+</tr>
+</tbody>
+</table>
+<h2 id="auth-bcrypt-and-jwt--passwords-never-store-them">Passwords: never store them</h2>
+<p>If your database leaks (it happens to big companies every year), plain passwords let attackers into your users' <strong>other</strong> accounts too, because people reuse passwords.</p>
+<p>So we store a <strong>hash</strong>: the result of a one-way function. You can turn a password into a hash, but not a hash back into a password. At login, you hash what the user typed and <strong>compare</strong>.</p>
+<div class="box analogy">
+<p class="box-t">A fingerprint</p>
+<p>You can take a fingerprint from a person, but you can't rebuild the person from the fingerprint. To check someone, you take a new fingerprint and compare.</p>
+</div>
+<h3 id="auth-bcrypt-and-jwt--why-bcrypt-and-not-sha-256">Why bcrypt, and not SHA-256?</h3>
+<p>General hashes like SHA-256 are <strong>designed to be fast</strong>: a gaming GPU can try billions per second, so short passwords fall quickly. <strong>bcrypt</strong> (also argon2 and scrypt) is designed to be <strong>slow on purpose</strong>, and adds a random <strong>salt</strong> to every password so identical passwords get different hashes.</p>
+<p>Try it: hash a password, hash it again, and compare:</p>
+<div class="demo" data-demo="hash" data-arg=""></div>
+
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>bcrypt<span class="w">         </span><span class="c1"># or bcryptjs (pure JavaScript, no compiling, a bit slower)</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">bcrypt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"bcrypt"</span><span class="p">);</span>
+
+<span class="c1">// at REGISTER</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">passwordHash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">hash</span><span class="p">(</span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="mf">12</span><span class="p">);</span><span class="w">   </span><span class="c1">// 12 = cost: each +1 doubles the time</span>
+<span class="c1">// "$2b$12$Kq3N6...": the algorithm, cost and salt are stored inside the hash itself</span>
+
+<span class="c1">// at LOGIN</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">compare</span><span class="p">(</span><span class="nx">passwordTyped</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">password_hash</span><span class="p">);</span><span class="w">   </span><span class="c1">// true / false</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">bcrypt only uses the first 72 bytes</p>
+<p>Very long passwords are cut at 72 bytes. Set a max length (e.g. 72 characters) in your Zod schema, and a minimum (8+).</p>
+</div>
+<h2 id="auth-bcrypt-and-jwt--jwt-a-signed-id-card">JWT: a signed ID card</h2>
+<p>With sessions (station 24), the server stores who's logged in. A <strong>JSON Web Token</strong> takes the opposite approach: the server gives the client a <strong>signed</strong> token containing who they are, and doesn't store anything. On each request, the server just checks the signature.</p>
+<div class="box analogy">
+<p class="box-t">A festival wristband</p>
+<p>At the entrance they check your ticket once and put a wristband on you, stamped with a special mark that's hard to fake. After that, any guard just looks at the wristband. They don't phone the ticket office each time. But if the wristband is stolen, it works until it expires, which is why it expires quickly.</p>
+</div>
+<h3 id="auth-bcrypt-and-jwt--what-s-inside-a-jwt">What's inside a JWT</h3>
+<p>A JWT is three Base64URL parts joined by dots:</p>
+<div class="hl"><pre><span></span><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3Iiwicm9sZSI6InVzZXIiLCJpYXQiOjE3NjQwMDAwMDAsImV4cCI6MTc2NDAwMDkwMH0.Xb4R...
+        header                                   payload                                                           signature
+</code></pre></div>
+
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" width="680" height="240"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="25" width="170" height="40" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/><text x="100.0" y="48.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#7f1d1d">eyJhbGciOiJIUzI1NiJ9</text><text xml:space="preserve" x="193" y="52" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#475569">.</text><rect x="205" y="25" width="260" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="335.0" y="48.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#4c1d95">eyJzdWIiOiI3Iiwicm9sZSI6InVzZXIi…</text><text xml:space="preserve" x="473" y="52" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#475569">.</text><rect x="485" y="25" width="180" height="40" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="575.0" y="48.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="400" fill="#0b4f66">Xb4RkT9q…</text><rect x="15" y="105" width="170" height="80" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/><text x="100.0" y="135.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#7f1d1d">Header</text><text x="100.0" y="150.8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#7f1d1d" opacity="0.85">{ &quot;alg&quot;: &quot;HS256&quot;,</text><text x="100.0" y="164.2" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#7f1d1d" opacity="0.85">  &quot;typ&quot;: &quot;JWT&quot; }</text><rect x="205" y="105" width="260" height="80" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="335.0" y="135.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#4c1d95">Payload (claims)</text><text x="335.0" y="150.8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#4c1d95" opacity="0.85">{ &quot;sub&quot;: &quot;7&quot;, &quot;role&quot;: &quot;user&quot;,</text><text x="335.0" y="164.2" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#4c1d95" opacity="0.85">  &quot;iat&quot;: 1764000000, &quot;exp&quot;: 1764000900 }</text><rect x="485" y="105" width="180" height="80" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="575.0" y="135.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0b4f66">Signature</text><text x="575.0" y="150.8" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#0b4f66" opacity="0.85">HMAC-SHA256(</text><text x="575.0" y="164.2" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#0b4f66" opacity="0.85">  header.payload, SECRET)</text><path d="M100.0,65.0 L100.0,105.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="46.2" y="76.5" width="107.6" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="100.0" y="88.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Base64URL decode</text><path d="M335.0,65.0 L335.0,105.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="281.2" y="76.5" width="107.6" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="335.0" y="88.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">Base64URL decode</text><path d="M575.0,65.0 L575.0,105.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><text xml:space="preserve" x="240" y="215" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#ef4444" font-style="italic">readable by anyone: never put secrets here</text><text xml:space="preserve" x="575" y="215" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#087ea4" font-style="italic">only the server can make this</text></svg></div><figcaption>Header (algorithm) + payload (claims) are just encoded, not encrypted. The signature proves nobody changed them.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Header</strong></td>
+<td><code>{ "alg": "HS256", "typ": "JWT" }</code></td>
+</tr>
+<tr>
+<td><strong>Payload</strong></td>
+<td>"Claims": <code>sub</code> (user id), <code>role</code>, <code>iat</code> (issued at), <code>exp</code> (expires)</td>
+</tr>
+<tr>
+<td><strong>Signature</strong></td>
+<td><code>HMAC-SHA256(header + "." + payload, SECRET)</code></td>
+</tr>
+</tbody>
+</table>
+<div class="box key">
+<p class="box-t">The payload is readable by anyone</p>
+<p>Base64 is <strong>encoding</strong>, not encryption. Paste any JWT into the demo below and you'll read it. <strong>Never put passwords or private data in a JWT.</strong> The signature doesn't hide the data; it proves the data wasn't <strong>changed</strong>.</p>
+</div>
+<p>Create a token, decode it, then try tampering with it:</p>
+<div class="demo" data-demo="jwt" data-arg=""></div>
+
+<h3 id="auth-bcrypt-and-jwt--signing-and-verifying-in-node">Signing and verifying in Node</h3>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>jsonwebtoken
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">jwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"jsonwebtoken"</span><span class="p">);</span>
+
+<span class="c1">// SIGN (at login)</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">sign</span><span class="p">(</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">sub</span><span class="o">:</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">),</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="p">},</span><span class="w">     </span><span class="c1">// payload: keep it small</span>
+<span class="w">  </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">,</span><span class="w">                         </span><span class="c1">// a long random secret (32+ bytes)</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">expiresIn</span><span class="o">:</span><span class="w"> </span><span class="s2">"15m"</span><span class="w"> </span><span class="p">}</span><span class="w">                            </span><span class="c1">// short-lived!</span>
+<span class="p">);</span>
+
+<span class="c1">// VERIFY (on every protected request)</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">payload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">verify</span><span class="p">(</span><span class="nx">token</span><span class="p">,</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">algorithms</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"HS256"</span><span class="p">]</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="c1">// { sub: "7", role: "user", iat: ..., exp: ... }</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// TokenExpiredError, JsonWebTokenError → 401</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Make a strong secret once: <code>node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"</code>.</p>
+<h2 id="auth-bcrypt-and-jwt--the-full-flow">The full flow</h2>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="15" width="170" height="50" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="100.0" y="44.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0b4f66">Client</text><rect x="255" y="15" width="170" height="50" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="340.0" y="44.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">API</text><rect x="495" y="15" width="170" height="50" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="580.0" y="44.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Database</text><path d="M100.0,65.0 L100.0,310.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M340.0,65.0 L340.0,310.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M580.0,65.0 L580.0,310.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M100.0,92.0 L336.0,92.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="167.2" y="83.5" width="101.5" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="218.0" y="95.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">POST /register</text><path d="M340.0,112.0 L576.0,112.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="376.8" y="103.5" width="162.5" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="458.0" y="115.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">INSERT hash = bcrypt(pw)</text><path d="M100.0,150.0 L336.0,150.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="121.5" y="141.5" width="193.0" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="218.0" y="153.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">POST /login  email + password</text><path d="M340.0,170.0 L576.0,170.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="373.7" y="161.5" width="168.6" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="458.0" y="173.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">SELECT → bcrypt.compare()</text><path d="M340.0,200.0 L104.0,200.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="156.0" y="191.5" width="132.0" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="222.0" y="203.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#f97316">200 { token: eyJ… }</text><path d="M100.0,245.0 L336.0,245.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="167.2" y="229.0" width="101.5" height="32" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="218.0" y="241.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">GET /api/notes</text><text xml:space="preserve" x="218.0" y="256.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">Bearer eyJ…</text><rect x="350" y="236" width="190" height="42" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="445.0" y="254.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#7c2d12">requireAuth: jwt.verify()</text><text x="445.0" y="269.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.2" font-weight="400" fill="#7c2d12" opacity="0.85">→ req.user = { id: 7 }</text><path d="M340.0,300.0 L104.0,300.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="159.1" y="291.5" width="125.9" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="222.0" y="303.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">200 [ your notes ]</text></svg></div><figcaption>Register stores a hash. Login checks it and returns a token. Every later request sends the token; middleware verifies it and attaches req.user.</figcaption></figure>
+
+<h3 id="auth-bcrypt-and-jwt--register">Register</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// controllers/auth.controller.js</span>
+<span class="nx">exports</span><span class="p">.</span><span class="nx">register</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">existing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">findByEmail</span><span class="p">(</span><span class="nx">email</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">existing</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Email already registered"</span><span class="p">,</span><span class="w"> </span><span class="mf">409</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">passwordHash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">hash</span><span class="p">(</span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="mf">12</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">create</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="nx">email</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">(),</span><span class="w"> </span><span class="nx">passwordHash</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// never return the hash</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h3 id="auth-bcrypt-and-jwt--login">Login</h3>
+<div class="hl"><pre><span></span><code><span class="nx">exports</span><span class="p">.</span><span class="nx">login</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">findByEmail</span><span class="p">(</span><span class="nx">email</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">());</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">compare</span><span class="p">(</span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">password_hash</span><span class="p">));</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Wrong email or password"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">sign</span><span class="p">({</span><span class="w"> </span><span class="nx">sub</span><span class="o">:</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">),</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">expiresIn</span><span class="o">:</span><span class="w"> </span><span class="s2">"15m"</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">  </span><span class="c1">// Option A: send it in the body; the client stores it and sends "Authorization: Bearer &lt;token&gt;"</span>
+<span class="w">  </span><span class="c1">// Option B (safer in browsers): put it in an httpOnly cookie</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">cookie</span><span class="p">(</span><span class="s2">"token"</span><span class="p">,</span><span class="w"> </span><span class="nx">token</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">httpOnly</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">secure</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">NODE_ENV</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"production"</span><span class="p">,</span><span class="w"> </span><span class="nx">sameSite</span><span class="o">:</span><span class="w"> </span><span class="s2">"lax"</span><span class="p">,</span><span class="w"> </span><span class="nx">maxAge</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">user</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="p">});</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h3 id="auth-bcrypt-and-jwt--protect-routes">Protect routes</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// middleware/requireAuth.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">jwt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"jsonwebtoken"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">AppError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../utils/AppError"</span><span class="p">);</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"Authorization"</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">""</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">header</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s2">"Bearer "</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">header</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">7</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">cookies</span><span class="o">?</span><span class="p">.</span><span class="nx">token</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Please log in"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">));</span>
+
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">payload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">verify</span><span class="p">(</span><span class="nx">token</span><span class="p">,</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">algorithms</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"HS256"</span><span class="p">]</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">payload</span><span class="p">.</span><span class="nx">sub</span><span class="p">),</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">payload</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Invalid or expired token"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// middleware/requireRole.js</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(...</span><span class="nx">roles</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">roles</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="o">?</span><span class="p">.</span><span class="nx">role</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">next</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"You don't have permission"</span><span class="p">,</span><span class="w"> </span><span class="mf">403</span><span class="p">));</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/auth/me"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">me</span><span class="p">);</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">noteRoutes</span><span class="p">);</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/users"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">requireRole</span><span class="p">(</span><span class="s2">"admin"</span><span class="p">),</span><span class="w"> </span><span class="nx">listUsers</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="auth-bcrypt-and-jwt--ownership-the-authorization-people-forget">Ownership: the authorization people forget</h3>
+<p>Being logged in isn't enough. User 7 must not read user 8's note just by changing the URL to <code>/api/notes/99</code>:</p>
+<div class="hl"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">user_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">?</span><span class="w">      </span><span class="c1">-- always include the owner</span>
+</code></pre></div>
+
+<p>This bug has a name, <strong>IDOR</strong> (Insecure Direct Object Reference), and it's one of the most common real-world API vulnerabilities.</p>
+<h2 id="auth-bcrypt-and-jwt--where-should-the-browser-keep-the-token">Where should the browser keep the token?</h2>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>localStorage</code></td>
+<td>Any XSS script can read and steal it</td>
+</tr>
+<tr>
+<td><strong>httpOnly cookie</strong></td>
+<td>JavaScript can't read it; add <code>sameSite</code> against CSRF</td>
+</tr>
+<tr>
+<td>Memory (a JS variable)</td>
+<td>Lost on refresh; often combined with a refresh cookie</td>
+</tr>
+</tbody>
+</table>
+<p>For browser apps, an <strong>httpOnly cookie</strong> is the safer default. For mobile apps and server-to-server calls, the <code>Authorization: Bearer</code> header is normal.</p>
+<h2 id="auth-bcrypt-and-jwt--refresh-tokens-short-access-long-login">Refresh tokens: short access, long login</h2>
+<p>Short access tokens (15 min) limit damage if stolen, but users don't want to log in every 15 minutes. So login gives <strong>two</strong> tokens:</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Lives</th>
+<th>Used for</th>
+<th>Stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Access token</strong></td>
+<td>~15 minutes</td>
+<td>Every API request</td>
+<td>Memory or httpOnly cookie</td>
+</tr>
+<tr>
+<td><strong>Refresh token</strong></td>
+<td>~7–30 days</td>
+<td>Only <code>POST /api/auth/refresh</code> to get a new access token</td>
+<td>httpOnly cookie, <strong>and</strong> recorded in the database</td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code><span class="nx">exports</span><span class="p">.</span><span class="nx">refresh</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">cookies</span><span class="p">.</span><span class="nx">refresh</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Please log in"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">payload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">verify</span><span class="p">(</span><span class="nx">token</span><span class="p">,</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">REFRESH_SECRET</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">RefreshToken</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">payload</span><span class="p">.</span><span class="nx">jti</span><span class="p">);</span><span class="w">              </span><span class="c1">// was it revoked?</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">stored</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">stored</span><span class="p">.</span><span class="nx">revoked</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Please log in"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">RefreshToken</span><span class="p">.</span><span class="nx">revoke</span><span class="p">(</span><span class="nx">payload</span><span class="p">.</span><span class="nx">jti</span><span class="p">);</span><span class="w">                           </span><span class="c1">// rotation: each refresh token works once</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">access</span><span class="p">,</span><span class="w"> </span><span class="nx">refresh</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">issueTokens</span><span class="p">(</span><span class="nx">payload</span><span class="p">.</span><span class="nx">sub</span><span class="p">);</span><span class="w">       </span><span class="c1">// new pair</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">cookie</span><span class="p">(</span><span class="s2">"refresh"</span><span class="p">,</span><span class="w"> </span><span class="nx">refresh</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">httpOnly</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">secure</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">sameSite</span><span class="o">:</span><span class="w"> </span><span class="s2">"strict"</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s2">"/api/auth/refresh"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">access</span><span class="w"> </span><span class="p">});</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>Storing refresh tokens lets you <strong>log users out</strong> (revoke) and detect stolen tokens being reused.</p>
+<h2 id="auth-bcrypt-and-jwt--sessions-or-jwt">Sessions or JWT?</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sessions</th>
+<th>JWT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server stores</td>
+<td>Session data (Redis/DB)</td>
+<td>Nothing (unless refresh tokens)</td>
+</tr>
+<tr>
+<td>Logout / ban immediately</td>
+<td>Easy: delete the session</td>
+<td>Hard: the token is valid until it expires</td>
+</tr>
+<tr>
+<td>Multiple servers</td>
+<td>Need a shared store</td>
+<td>Any server with the secret can verify</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Classic websites, one backend</td>
+<td>Mobile apps, many services, third-party APIs</td>
+</tr>
+</tbody>
+</table>
+<div class="box tip">
+<p class="box-t">The honest answer</p>
+<p>For a normal web app with one backend, <strong>sessions with an httpOnly cookie</strong> are simpler and easier to secure. Use JWT when you need stateless tokens across services or for mobile clients. Interviewers love hearing you know the trade-off.</p>
+</div>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Build register and login with bcrypt (cost 12) and Zod validation (email format, password 8–72 characters).</li>
+<li>Return a 15-minute JWT and protect <code>GET /api/auth/me</code> with <code>requireAuth</code>.</li>
+<li>Add a <code>role</code> column and an admin-only <code>GET /api/users</code>.</li>
+<li>Make the notes routes ownership-safe: log in as two users and try to read each other's notes by id.</li>
+<li>Bonus: add refresh tokens with rotation, stored in a <code>refresh_tokens</code> table.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Which status for "logged in, but not allowed"?</p><div class="opts">
+<button class="opt" type="button" data-i="0">401</button>
+<button class="opt" type="button" data-i="1">403</button>
+<button class="opt" type="button" data-i="2">404</button>
+</div><p class="exp" hidden>401 = not authenticated; 403 = authenticated but not authorized.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why bcrypt instead of SHA-256 for passwords?</p><div class="opts">
+<button class="opt" type="button" data-i="0">SHA-256 can be reversed</button>
+<button class="opt" type="button" data-i="1">bcrypt is slow on purpose and salted, which makes guessing attacks expensive</button>
+</div><p class="exp" hidden>Fast hashes let attackers try billions of guesses per second.</p></div>
+<div class="q" data-correct="1"><p class="qt">Can anyone read a JWT's payload?</p><div class="opts">
+<button class="opt" type="button" data-i="0">No, it's encrypted</button>
+<button class="opt" type="button" data-i="1">Yes: it's only Base64-encoded; the signature only proves it wasn't changed</button>
+</div><p class="exp" hidden>Never put secrets in a JWT.</p></div>
+<div class="q" data-correct="1"><p class="qt">User 7 requests /api/notes/99, which belongs to user 8. What prevents it?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The JWT</button>
+<button class="opt" type="button" data-i="1">Checking ownership: WHERE id = ? AND user_id = ?</button>
+</div><p class="exp" hidden>Authentication isn't authorization; this bug is called IDOR.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Authentication = who you are (401). Authorization = what you may do (403).</li>
+<li>Store <code>bcrypt.hash(password, 12)</code>; check with <code>bcrypt.compare</code>. Never store or return plain passwords or hashes.</li>
+<li>A JWT = header.payload.signature; the payload is readable, the signature proves it's unchanged.</li>
+<li><code>jwt.sign(payload, secret, { expiresIn: "15m" })</code>, <code>jwt.verify(...)</code> in <code>requireAuth</code>, attach <code>req.user</code>.</li>
+<li>Always check ownership. Prefer httpOnly cookies in browsers; use refresh tokens for long logins.</li>
+<li>Sessions: simple and revocable. JWT: stateless and cross-service. Know the trade-off.</li>
+</ul>
+</div>

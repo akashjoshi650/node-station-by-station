@@ -1,0 +1,206 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>The built-in modules every Node developer uses: <code>fs</code>, <code>path</code>, <code>os</code>, <code>events</code>, <code>url</code></li>
+<li>Reading and writing files the modern way</li>
+<li>The <code>process</code> object: arguments, environment, exit codes</li>
+<li>Environment variables and <code>.env</code> files: keeping secrets out of your code</li>
+</ul>
+</div>
+<p>Node comes with <strong>core modules</strong>: tools that are built in, so you don't install them. Import them with the <code>node:</code> prefix to make it clear they're built in.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:fs/promises"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:path"</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="core-modules--fs-working-with-files">fs: working with files</h2>
+<p><code>fs</code> (file system) reads, writes and manages files. Use the <strong>Promise</strong> version (<code>fs/promises</code>) with <code>async/await</code>.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:fs/promises"</span><span class="p">);</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// write (creates or replaces the file)</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">writeFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"First note\n"</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// add to the end</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">appendFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Second note\n"</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// read</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">readFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"utf8"</span><span class="p">);</span><span class="w">   </span><span class="c1">// "utf8" gives text instead of raw bytes</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">text</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// folders</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">mkdir</span><span class="p">(</span><span class="s2">"backups"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">recursive</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span><span class="w">        </span><span class="c1">// no error if it already exists</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">readdir</span><span class="p">(</span><span class="s2">"."</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">files</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// copy, rename, delete</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">copyFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"backups/notes.txt"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">rename</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"notes-old.txt"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">rm</span><span class="p">(</span><span class="s2">"notes-old.txt"</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// does a file exist?</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">access</span><span class="p">(</span><span class="s2">"config.json"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"config.json exists"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"config.json is missing"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nx">main</span><span class="p">().</span><span class="k">catch</span><span class="p">(</span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="core-modules--a-tiny-json-database-in-a-file">A tiny JSON "database" in a file</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">DB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">,</span><span class="w"> </span><span class="s2">"notes.json"</span><span class="p">);</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">loadNotes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">readFile</span><span class="p">(</span><span class="nx">DB</span><span class="p">,</span><span class="w"> </span><span class="s2">"utf8"</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">[];</span><span class="w">                       </span><span class="c1">// no file yet → empty list</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">saveNotes</span><span class="p">(</span><span class="nx">notes</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">writeFile</span><span class="p">(</span><span class="nx">DB</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">notes</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Fine for learning; for real apps you'll use a database (the SQL line).</p>
+<div class="box warn">
+<p class="box-t">Sync versions block the event loop</p>
+<p><code>fs.readFileSync</code> exists too. It's OK in a startup script, but <strong>never inside a request handler</strong>: it freezes the whole server while it reads.</p>
+</div>
+<h2 id="core-modules--path-building-file-paths-safely">path: building file paths safely</h2>
+<p>Windows uses <code>\</code> in paths, Mac and Linux use <code>/</code>. <code>path</code> handles the difference for you.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:path"</span><span class="p">);</span>
+
+<span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">,</span><span class="w"> </span><span class="s2">"uploads"</span><span class="p">,</span><span class="w"> </span><span class="s2">"photo.jpg"</span><span class="p">);</span><span class="w">   </span><span class="c1">// the right separator for this OS</span>
+<span class="nx">path</span><span class="p">.</span><span class="nx">resolve</span><span class="p">(</span><span class="s2">"src"</span><span class="p">,</span><span class="w"> </span><span class="s2">"app.js"</span><span class="p">);</span><span class="w">                  </span><span class="c1">// an absolute path</span>
+<span class="nx">path</span><span class="p">.</span><span class="nx">basename</span><span class="p">(</span><span class="s2">"/a/b/photo.jpg"</span><span class="p">);</span><span class="w">                </span><span class="c1">// "photo.jpg"</span>
+<span class="nx">path</span><span class="p">.</span><span class="nx">extname</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">);</span><span class="w">                      </span><span class="c1">// ".jpg"</span>
+<span class="nx">path</span><span class="p">.</span><span class="nx">dirname</span><span class="p">(</span><span class="s2">"/a/b/photo.jpg"</span><span class="p">);</span><span class="w">                 </span><span class="c1">// "/a/b"</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Always use __dirname, not &quot;./&quot;</p>
+<p><code>"./data.json"</code> is relative to <strong>where you ran <code>node</code> from</strong>, not where the file is. <code>path.join(__dirname, "data.json")</code> always points next to the current file. (In ES Modules: <code>import.meta.dirname</code>.)</p>
+</div>
+<h2 id="core-modules--os-information-about-the-computer">os: information about the computer</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">os</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:os"</span><span class="p">);</span>
+<span class="nx">os</span><span class="p">.</span><span class="nx">platform</span><span class="p">();</span><span class="w">     </span><span class="c1">// "win32", "darwin" (Mac), "linux"</span>
+<span class="nx">os</span><span class="p">.</span><span class="nx">cpus</span><span class="p">().</span><span class="nx">length</span><span class="p">;</span><span class="w">  </span><span class="c1">// number of CPU cores</span>
+<span class="nx">os</span><span class="p">.</span><span class="nx">totalmem</span><span class="p">();</span><span class="w">     </span><span class="c1">// memory in bytes</span>
+<span class="nx">os</span><span class="p">.</span><span class="nx">homedir</span><span class="p">();</span><span class="w">      </span><span class="c1">// the user's home folder</span>
+</code></pre></div>
+
+<h2 id="core-modules--events-eventemitter">events: EventEmitter</h2>
+<p>Many Node objects <strong>emit events</strong> ("something happened!") that you can listen to. Servers emit <code>"request"</code>, streams emit <code>"data"</code>. You can make your own:</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">EventEmitter</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:events"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">EventEmitter</span><span class="p">();</span>
+
+<span class="nx">orders</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"placed"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">order</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Send confirmation email to"</span><span class="p">,</span><span class="w"> </span><span class="nx">order</span><span class="p">.</span><span class="nx">email</span><span class="p">));</span>
+<span class="nx">orders</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"placed"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">order</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Notify the kitchen about order"</span><span class="p">,</span><span class="w"> </span><span class="nx">order</span><span class="p">.</span><span class="nx">id</span><span class="p">));</span>
+
+<span class="nx">orders</span><span class="p">.</span><span class="nx">emit</span><span class="p">(</span><span class="s2">"placed"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">101</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"asha@example.com"</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// both listeners run</span>
+</code></pre></div>
+
+<div class="box analogy">
+<p class="box-t">Think of a doorbell</p>
+<p><code>emit</code> presses the bell; every listener attached with <code>on</code> hears it and does their job. The person ringing doesn't need to know who's listening.</p>
+</div>
+<h2 id="core-modules--process-about-the-running-program">process: about the running program</h2>
+<p><code>process</code> is available everywhere, no import needed.</p>
+<div class="hl"><pre><span></span><code><span class="nx">process</span><span class="p">.</span><span class="nx">argv</span><span class="p">;</span><span class="w">        </span><span class="c1">// command-line arguments: node app.js hello → [..., "hello"]</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">;</span><span class="w">         </span><span class="c1">// environment variables (see below)</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">cwd</span><span class="p">();</span><span class="w">       </span><span class="c1">// the folder you ran node from</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">pid</span><span class="p">;</span><span class="w">         </span><span class="c1">// this process's ID</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">memoryUsage</span><span class="p">().</span><span class="nx">heapUsed</span><span class="p">;</span><span class="w">   </span><span class="c1">// memory in use</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">uptime</span><span class="p">();</span><span class="w">    </span><span class="c1">// seconds since it started</span>
+
+<span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span><span class="w">     </span><span class="c1">// stop now; 0 = success, anything else = error</span>
+
+<span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"SIGINT"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">       </span><span class="c1">// Ctrl + C</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Shutting down…"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h2 id="core-modules--environment-variables-secrets-and-settings">Environment variables: secrets and settings</h2>
+<p>Your database password should <strong>never</strong> be written in your code (it would end up on GitHub). Settings that change between your laptop and the real server also shouldn't be hard-coded. Use <strong>environment variables</strong>: values given to the program from outside.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">dbPassword</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">DB_PASSWORD</span><span class="p">;</span>
+</code></pre></div>
+
+<h3 id="core-modules--env-files">.env files</h3>
+<p>During development, keep them in a <code>.env</code> file in your project folder:</p>
+<div class="hl"><pre><span></span><code><span class="c1"># .env   ← add this file to .gitignore!</span>
+<span class="nv">PORT</span><span class="o">=</span><span class="m">3000</span>
+<span class="nv">DB_HOST</span><span class="o">=</span>localhost
+<span class="nv">DB_USER</span><span class="o">=</span>root
+<span class="nv">DB_PASSWORD</span><span class="o">=</span>supersecret
+<span class="nv">DB_NAME</span><span class="o">=</span>notes_app
+<span class="nv">JWT_SECRET</span><span class="o">=</span>change-me-to-a-long-random-string
+</code></pre></div>
+
+<p>Load it in one of two ways:</p>
+<div class="hl"><pre><span></span><code><span class="c1"># 1. Built into Node (20.6+): no package needed</span>
+node<span class="w"> </span>--env-file<span class="o">=</span>.env<span class="w"> </span>src/server.js
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// 2. The classic dotenv package (npm install dotenv), at the very top of your entry file</span>
+<span class="nx">require</span><span class="p">(</span><span class="s2">"dotenv"</span><span class="p">).</span><span class="nx">config</span><span class="p">();</span>
+</code></pre></div>
+
+<p>Then commit a <strong><code>.env.example</code></strong> file with the same keys but fake values, so teammates know what to fill in.</p>
+<div class="box key">
+<p class="box-t">Validate your config at startup</p>
+<p>If a required variable is missing, crash <strong>immediately</strong> with a clear message, not later in the middle of a request:</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">key</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="p">[</span><span class="s2">"DB_HOST"</span><span class="p">,</span><span class="w"> </span><span class="s2">"DB_USER"</span><span class="p">,</span><span class="w"> </span><span class="s2">"DB_NAME"</span><span class="p">,</span><span class="w"> </span><span class="s2">"JWT_SECRET"</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">[</span><span class="nx">key</span><span class="p">])</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`Missing environment variable: </span><span class="si">${</span><span class="nx">key</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</div>
+<h2 id="core-modules--url-reading-urls">url: reading URLs</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="s2">"https://shop.example.com/products?color=red&amp;page=2"</span><span class="p">);</span>
+<span class="nx">url</span><span class="p">.</span><span class="nx">pathname</span><span class="p">;</span><span class="w">                    </span><span class="c1">// "/products"</span>
+<span class="nx">url</span><span class="p">.</span><span class="nx">searchParams</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"color"</span><span class="p">);</span><span class="w">   </span><span class="c1">// "red"</span>
+<span class="nx">url</span><span class="p">.</span><span class="nx">searchParams</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"page"</span><span class="p">);</span><span class="w">    </span><span class="c1">// "2"</span>
+</code></pre></div>
+
+<p><code>URL</code> is global in Node; you'll use it in the raw server in station 11.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Write <code>todo.js</code> that reads a command from <code>process.argv</code>: <code>node todo.js add "Buy milk"</code>, <code>node todo.js list</code>, <code>node todo.js done 1</code>. Store todos in <code>todos.json</code> next to the script using <code>path.join(__dirname, ...)</code>.</li>
+<li>Read a <code>GREETING</code> from a <code>.env</code> file with <code>node --env-file=.env</code> and print it when listing todos.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Why use path.join(__dirname, "data.json") instead of "./data.json"?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's shorter</button>
+<button class="opt" type="button" data-i="1">"./" is relative to where you ran node; __dirname is the file's own folder</button>
+<button class="opt" type="button" data-i="2">"./" doesn't work on Mac</button>
+</div><p class="exp" hidden>__dirname makes the path independent of the terminal's current folder.</p></div>
+<div class="q" data-correct="2"><p class="qt">Where should your database password live?</p><div class="opts">
+<button class="opt" type="button" data-i="0">In app.js</button>
+<button class="opt" type="button" data-i="1">In package.json</button>
+<button class="opt" type="button" data-i="2">In an environment variable (a .env file in development, never committed)</button>
+</div><p class="exp" hidden>Code goes to GitHub; secrets stay in the environment.</p></div>
+<div class="q" data-correct="1"><p class="qt">Is fs.readFileSync OK inside an Express route?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Yes</button>
+<button class="opt" type="button" data-i="1">No, it blocks the event loop for every user</button>
+</div><p class="exp" hidden>Use fs/promises with await inside request handlers.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Core modules are built in: <code>fs/promises</code>, <code>path</code>, <code>os</code>, <code>events</code>, <code>url</code>, plus the global <code>process</code>.</li>
+<li>Use <code>fs/promises</code> + <code>await</code>; avoid <code>*Sync</code> functions in request handlers.</li>
+<li>Build paths with <code>path.join(__dirname, ...)</code>.</li>
+<li>EventEmitter: <code>emit</code> an event, <code>on</code> to listen.</li>
+<li>Secrets and settings go in environment variables (<code>.env</code>, gitignored); load with <code>--env-file</code> or dotenv; validate at startup.</li>
+</ul>
+</div>

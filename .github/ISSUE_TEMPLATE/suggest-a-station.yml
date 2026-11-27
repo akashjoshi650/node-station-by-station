@@ -1,0 +1,45 @@
+name: Suggest a station
+description: Suggest a new station, a demo, or an improvement to an existing station
+title: "[Suggestion] "
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make the guide better! Good suggestions are added to the **Community line** on the map, with credit to you.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of suggestion?
+      options:
+        - A new station (topic)
+        - A new live demo or exercise
+        - An improvement to an existing station
+        - A mistake or something out of date
+    validations:
+      required: true
+  - type: input
+    id: station
+    attributes:
+      label: Which station or topic?
+      placeholder: e.g. JWT refresh tokens, or "How do I connect Express to MongoDB?"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should learners understand or practise? Why is it confusing today? Links are welcome.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you? (optional)
+      placeholder: e.g. your name, LinkedIn or GitHub handle
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Credit
+      options:
+        - label: I'm happy to be credited by name in the guide

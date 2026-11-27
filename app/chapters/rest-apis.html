@@ -1,0 +1,265 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What REST means, in plain words</li>
+<li>How to name URLs, choose methods and status codes like a professional</li>
+<li>A complete CRUD API in Express (stored in memory)</li>
+<li>Pagination, filtering, sorting and search</li>
+</ul>
+</div>
+<h2 id="rest-apis--what-is-rest">What is REST?</h2>
+<p><strong>REST</strong> (REpresentational State Transfer) is a set of <strong>conventions</strong> for designing web APIs. It's not a library, just an agreed way of organising URLs and methods so any developer can guess how your API works.</p>
+<p>The core ideas:</p>
+<ol>
+<li>Everything is a <strong>resource</strong> (a "thing"): users, notes, orders.</li>
+<li>Each resource has a <strong>URL</strong> made of <strong>nouns</strong>: <code>/api/notes</code>, <code>/api/notes/42</code>.</li>
+<li>The <strong>HTTP method</strong> says what to do with it: GET, POST, PATCH, DELETE.</li>
+<li>Each request carries everything needed to understand it (<strong>stateless</strong>): the server doesn't remember previous requests, so login info travels with every request (a token or cookie).</li>
+<li>Responses use proper <strong>status codes</strong> and usually <strong>JSON</strong>.</li>
+</ol>
+<div class="box analogy">
+<p class="box-t">Think of a library</p>
+<p>The books are resources. Every book has a shelf address (<code>/books/42</code>). You don't need special words like "borrowBookNumber42"; you use a few standard actions (look at, add, update, remove) on any address. Learn the actions once, and you can use any library.</p>
+</div>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="20" y="85" width="160" height="80" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="100.0" y="122.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Resource</text><text x="100.0" y="139.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.2" font-weight="400" fill="#ffffff" opacity="0.85">notes</text><rect x="240" y="15" width="78" height="34" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="279.0" y="36.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0b4f66">GET</text><rect x="326" y="15" width="142" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="397.0" y="36.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#1e293b">/api/notes</text><rect x="476" y="15" width="136" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="544.0" y="35.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">list notes</text><rect x="620" y="15" width="44" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="642.0" y="35.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">200</text><path d="M180.0,125.0 L210.0,125.0 L210.0,32.0 L236.0,32.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="240" y="60" width="78" height="34" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="279.0" y="81.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#065f46">POST</text><rect x="326" y="60" width="142" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="397.0" y="81.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#1e293b">/api/notes</text><rect x="476" y="60" width="136" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="544.0" y="80.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">create a note</text><rect x="620" y="60" width="44" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="642.0" y="80.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">201</text><path d="M180.0,125.0 L210.0,125.0 L210.0,77.0 L236.0,77.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="240" y="105" width="78" height="34" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="279.0" y="126.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0b4f66">GET</text><rect x="326" y="105" width="142" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="397.0" y="126.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#1e293b">/api/notes/42</text><rect x="476" y="105" width="136" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="544.0" y="125.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">read note 42</text><rect x="620" y="105" width="44" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="642.0" y="125.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">200</text><path d="M180.0,125.0 L210.0,125.0 L210.0,122.0 L236.0,122.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="240" y="150" width="78" height="34" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="279.0" y="171.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#7c2d12">PATCH</text><rect x="326" y="150" width="142" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="397.0" y="171.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#1e293b">/api/notes/42</text><rect x="476" y="150" width="136" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="544.0" y="170.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">update note 42</text><rect x="620" y="150" width="44" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="642.0" y="170.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">200</text><path d="M180.0,125.0 L210.0,125.0 L210.0,167.0 L236.0,167.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="240" y="195" width="78" height="34" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/><text x="279.0" y="216.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#7f1d1d">DELETE</text><rect x="326" y="195" width="142" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="397.0" y="216.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="400" fill="#1e293b">/api/notes/42</text><rect x="476" y="195" width="136" height="34" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="544.0" y="215.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">delete note 42</text><rect x="620" y="195" width="44" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="642.0" y="215.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">204</text><path d="M180.0,125.0 L210.0,125.0 L210.0,212.0 L236.0,212.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/></svg></div><figcaption>The same resource URL with different methods means different actions.</figcaption></figure>
+
+<h2 id="rest-apis--the-standard-routes">The standard routes</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>URL</th>
+<th>Action</th>
+<th>Success status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/notes</code></td>
+<td>List notes</td>
+<td>200</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/notes/42</code></td>
+<td>Get note 42</td>
+<td>200 (404 if missing)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/notes</code></td>
+<td>Create a note</td>
+<td>201</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/notes/42</code></td>
+<td>Replace note 42 completely</td>
+<td>200</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/notes/42</code></td>
+<td>Update some fields of note 42</td>
+<td>200</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/notes/42</code></td>
+<td>Delete note 42</td>
+<td>204 (or 200)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rest-apis--naming-rules">Naming rules</h3>
+<ul>
+<li><strong>Nouns, plural</strong>: <code>/api/notes</code>, not <code>/api/getNotes</code> or <code>/api/note</code>.</li>
+<li><strong>Nesting for ownership</strong>: <code>/api/users/7/notes</code> = notes of user 7. Keep it to one level.</li>
+<li><strong>Lowercase, hyphens</strong>: <code>/api/blog-posts</code>.</li>
+<li><strong>Actions that aren't CRUD</strong>: a sub-resource or verb is OK sparingly: <code>POST /api/orders/42/cancel</code>, <code>POST /api/auth/login</code>.</li>
+<li><strong>Version</strong> your API when it's public: <code>/api/v1/notes</code>.</li>
+</ul>
+<h2 id="rest-apis--a-complete-crud-api-in-memory">A complete CRUD API (in memory)</h2>
+<p>Try it first: send requests to a working version of this API right in the page:</p>
+<div class="demo" data-demo="restapi" data-arg=""></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// server.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">());</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="nx">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"Learn Express"</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="s2">"Routing and middleware"</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="s2">"2026-11-01T10:00:00Z"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"Learn SQL"</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="s2">"SELECT, JOIN"</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="s2">"2026-11-02T10:00:00Z"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">];</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">nextId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3</span><span class="p">;</span>
+
+<span class="c1">// helper: find a note or send 404</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">findNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">notes</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`Note </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb"> not found`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">note</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// LIST</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">notes</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// READ ONE</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">findNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// CREATE</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">title</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"string"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"title is required and must be text"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">nextId</span><span class="o">++</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="nx">title</span><span class="p">.</span><span class="nx">trim</span><span class="p">(),</span><span class="w"> </span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="o">:</span><span class="w"> </span><span class="nb">Boolean</span><span class="p">(</span><span class="nx">pinned</span><span class="p">),</span><span class="w"> </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">notes</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">location</span><span class="p">(</span><span class="sb">`/api/notes/</span><span class="si">${</span><span class="nx">note</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// UPDATE SOME FIELDS</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">patch</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">findNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">allowed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"title"</span><span class="p">,</span><span class="w"> </span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pinned"</span><span class="p">];</span><span class="w">          </span><span class="c1">// never let clients change id or createdAt</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">key</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">allowed</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">key</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">)</span><span class="w"> </span><span class="nx">note</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">[</span><span class="nx">key</span><span class="p">];</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// DELETE</span>
+<span class="nx">app</span><span class="p">.</span><span class="ow">delete</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">findNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">notes</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">note</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">204</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="mf">3000</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"http://localhost:3000"</span><span class="p">));</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">Never trust req.body blindly</p>
+<p><code>Object.assign(note, req.body)</code> would let a client change <code>id</code>, <code>userId</code> or <code>isAdmin</code>. Always pick the fields that are <strong>allowed</strong> to change ("allow-listing"). Station 15 adds proper validation.</p>
+</div>
+<h3 id="rest-apis--put-vs-patch">PUT vs PATCH</h3>
+<ul>
+<li><strong>PUT</strong> replaces the <strong>whole</strong> resource: fields you don't send are reset or removed.</li>
+<li><strong>PATCH</strong> changes <strong>only</strong> the fields you send. Most real APIs use PATCH for edits.</li>
+</ul>
+<h2 id="rest-apis--pagination-filtering-sorting-and-search">Pagination, filtering, sorting and search</h2>
+<p>Never return 50,000 rows at once. Let clients ask for a <strong>page</strong>:</p>
+<div class="hl"><pre><span></span><code>GET /api/notes?page=2&amp;limit=10&amp;q=sql&amp;sort=-createdAt&amp;pinned=true
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">page</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="mf">100</span><span class="p">,</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">limit</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">10</span><span class="p">));</span><span class="w">   </span><span class="c1">// cap it!</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">q</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">""</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">notes</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">q</span><span class="p">)</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">n</span><span class="p">.</span><span class="nx">title</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">body</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">includes</span><span class="p">(</span><span class="nx">q</span><span class="p">));</span><span class="w">      </span><span class="c1">// search</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">pinned</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">undefined</span><span class="p">)</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">pinned</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">pinned</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"true"</span><span class="p">));</span><span class="w">   </span><span class="c1">// filter</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">sort</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"-createdAt"</span><span class="p">;</span><span class="w">                                  </span><span class="c1">// "-" = descending</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">field</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sort</span><span class="p">.</span><span class="nx">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span><span class="w"> </span><span class="s2">""</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sort</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">result</span><span class="p">].</span><span class="nx">sort</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">a</span><span class="p">[</span><span class="nx">field</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">b</span><span class="p">[</span><span class="nx">field</span><span class="p">]</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">dir</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="nx">dir</span><span class="p">));</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">slice</span><span class="p">((</span><span class="nx">page</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">limit</span><span class="p">,</span><span class="w"> </span><span class="nx">page</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">limit</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">page</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="p">,</span><span class="w"> </span><span class="nx">total</span><span class="p">,</span><span class="w"> </span><span class="nx">totalPages</span><span class="o">:</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">ceil</span><span class="p">(</span><span class="nx">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">limit</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p>The response shape tells the frontend everything it needs to show "Page 2 of 7":</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">67</span><span class="p">,</span><span class="w"> </span><span class="nt">"totalPages"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Offset vs cursor pagination</p>
+<p><code>page</code> + <code>limit</code> (<strong>offset</strong> pagination) is simple and great for most apps. For infinite feeds with fast-changing data, <strong>cursor</strong> pagination (<code>?after=lastSeenId</code>) is faster and never skips or repeats items.</p>
+</div>
+<h2 id="rest-apis--consistent-responses">Consistent responses</h2>
+<p>Pick one style and use it everywhere:</p>
+<div class="hl"><pre><span></span><code><span class="c1">// success (list)</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="err">...</span><span class="p">],</span><span class="w"> </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// success (one)</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// error</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Note 99 not found"</span><span class="w"> </span><span class="p">}</span>
+
+<span class="c1">// validation error</span>
+<span class="p">{</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Validation failed"</span><span class="p">,</span><span class="w"> </span><span class="nt">"details"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Title is required"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<h2 id="rest-apis--testing-your-api">Testing your API</h2>
+<ul>
+<li><strong>Thunder Client / REST Client / Postman</strong>: send requests and save them in collections.</li>
+<li><strong>curl</strong> in the terminal: <code>curl -i http://localhost:3000/api/notes</code>.</li>
+<li>A <code>requests.http</code> file with the REST Client extension (great for keeping example requests in your repo):</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="err">### list</span>
+<span class="err">GET http://localhost:3000/api/notes?page=1&amp;limit=5</span>
+
+<span class="err">### create</span>
+<span class="err">POST http://localhost:3000/api/notes</span>
+<span class="err">Content-Type: application/json</span>
+
+<span class="err">{ "title": "Buy milk" }</span>
+</code></pre></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Build a REST API for <strong>books</strong> with <code>title</code>, <code>author</code>, <code>year</code>, <code>read</code> (true/false):
+1. All 5 CRUD routes with correct status codes.
+2. <code>GET /api/books?author=&amp;read=&amp;page=&amp;limit=</code> with search, filter and pagination.
+3. Return 400 for a missing title or a non-numeric year, and 404 for unknown ids.
+4. Save your test requests in a <code>requests.http</code> file.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Which URL is RESTful for "get the orders of customer 9"?</p><div class="opts">
+<button class="opt" type="button" data-i="0">/api/getOrders?customer=9</button>
+<button class="opt" type="button" data-i="1">GET /api/customers/9/orders</button>
+<button class="opt" type="button" data-i="2">POST /api/orders/fetch</button>
+</div><p class="exp" hidden>Nouns for resources, methods for actions, nesting for ownership.</p></div>
+<div class="q" data-correct="1"><p class="qt">What should POST /api/notes return when it succeeds?</p><div class="opts">
+<button class="opt" type="button" data-i="0">200 and nothing</button>
+<button class="opt" type="button" data-i="1">201 Created and the new note</button>
+<button class="opt" type="button" data-i="2">204</button>
+</div><p class="exp" hidden>201 + the created resource (and often a Location header).</p></div>
+<div class="q" data-correct="1"><p class="qt">PATCH vs PUT?</p><div class="opts">
+<button class="opt" type="button" data-i="0">They're identical</button>
+<button class="opt" type="button" data-i="1">PATCH changes only the sent fields; PUT replaces the whole resource</button>
+</div><p class="exp" hidden>Most edit forms use PATCH.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why cap the <code>limit</code> query parameter (e.g. at 100)?</p><div class="opts">
+<button class="opt" type="button" data-i="0">To make the code shorter</button>
+<button class="opt" type="button" data-i="1">So a client can't request millions of rows and overload the server</button>
+</div><p class="exp" hidden>Always put upper limits on anything a client controls.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>REST = resources as noun URLs + HTTP methods + status codes + JSON, stateless.</li>
+<li>GET list/one 200, POST 201, PATCH/PUT 200, DELETE 204; 400 bad input, 404 missing.</li>
+<li>Allow-list the fields a client may change; never copy <code>req.body</code> blindly.</li>
+<li>Paginate with page + limit (capped), filter and search with query parameters, return <code>{ data, meta }</code>.</li>
+<li>Keep one consistent response and error shape.</li>
+</ul>
+</div>

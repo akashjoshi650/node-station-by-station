@@ -1,0 +1,237 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Accepting file uploads safely with multer</li>
+<li>Where to store files in production (cloud storage, not your server)</li>
+<li>Logging like a professional: morgan for requests, pino for everything else</li>
+<li>Shutting down cleanly so no request is cut off halfway</li>
+</ul>
+</div>
+<h2 id="uploads-logs-shutdown--file-uploads-with-multer">File uploads with multer</h2>
+<p>Browsers send files as <strong>multipart/form-data</strong>, a format <code>express.json()</code> doesn't understand. <strong>multer</strong> reads it.</p>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>multer
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">multer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"multer"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:path"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">crypto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:crypto"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">storage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">multer</span><span class="p">.</span><span class="nx">diskStorage</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">destination</span><span class="o">:</span><span class="w"> </span><span class="s2">"uploads/"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">filename</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">,</span><span class="w"> </span><span class="nx">cb</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">ext</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">path</span><span class="p">.</span><span class="nx">extname</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">originalname</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">cb</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">crypto</span><span class="p">.</span><span class="nx">randomUUID</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">ext</span><span class="p">);</span><span class="w">          </span><span class="c1">// never trust the original name</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">});</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">ALLOWED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"image/jpeg"</span><span class="p">,</span><span class="w"> </span><span class="s2">"image/png"</span><span class="p">,</span><span class="w"> </span><span class="s2">"image/webp"</span><span class="p">];</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">upload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">multer</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">storage</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">limits</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fileSize</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1024</span><span class="p">,</span><span class="w"> </span><span class="nx">files</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">},</span><span class="w">      </span><span class="c1">// 2 MB, one file</span>
+<span class="w">  </span><span class="nx">fileFilter</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">,</span><span class="w"> </span><span class="nx">cb</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">ALLOWED</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">mimetype</span><span class="p">))</span><span class="w"> </span><span class="nx">cb</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="nx">cb</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Only JPEG, PNG or WebP images"</span><span class="p">,</span><span class="w"> </span><span class="mf">400</span><span class="p">));</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">});</span>
+
+<span class="c1">// "avatar" is the form field's name</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/me/avatar"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">upload</span><span class="p">.</span><span class="nx">single</span><span class="p">(</span><span class="s2">"avatar"</span><span class="p">),</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">req</span><span class="p">.</span><span class="nx">file</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Please choose a file"</span><span class="p">,</span><span class="w"> </span><span class="mf">400</span><span class="p">);</span>
+<span class="w">  </span><span class="c1">// req.file = { filename, path, size, mimetype, originalname, ... }</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">avatar</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">file</span><span class="p">.</span><span class="nx">filename</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="sb">`/uploads/</span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">file</span><span class="p">.</span><span class="nx">filename</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/uploads"</span><span class="p">,</span><span class="w"> </span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="s2">"uploads"</span><span class="p">));</span>
+</code></pre></div>
+
+<p>Other shapes: <code>upload.array("photos", 5)</code> → <code>req.files</code>; <code>upload.fields([{ name: "cover", maxCount: 1 }, { name: "gallery", maxCount: 8 }])</code>.</p>
+<p>The browser side:</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">form</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">FormData</span><span class="p">();</span>
+<span class="nx">form</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="s2">"avatar"</span><span class="p">,</span><span class="w"> </span><span class="nx">fileInput</span><span class="p">.</span><span class="nx">files</span><span class="p">[</span><span class="mf">0</span><span class="p">]);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s2">"/api/me/avatar"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nx">form</span><span class="p">,</span><span class="w"> </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="s2">"include"</span><span class="w"> </span><span class="p">});</span>
+<span class="c1">// don't set Content-Type yourself: the browser adds the multipart boundary</span>
+</code></pre></div>
+
+<h3 id="uploads-logs-shutdown--upload-safety">Upload safety</h3>
+<ul>
+<li><strong>Limit size</strong> and number of files.</li>
+<li><strong>Allow-list types</strong>. The <code>mimetype</code> comes from the client, so for important cases check the file's real content (the <code>file-type</code> package reads its first bytes).</li>
+<li><strong>Rename files</strong> with random names. Never use <code>originalname</code> as a path (<code>../../server.js</code> is a valid "name").</li>
+<li><strong>Don't serve uploads as HTML or JavaScript</strong>, or an uploaded <code>.html</code> becomes stored XSS.</li>
+<li>Handle multer errors (<code>LIMIT_FILE_SIZE</code> → 413) in your error handler.</li>
+</ul>
+<h3 id="uploads-logs-shutdown--where-files-live-in-production">Where files live in production</h3>
+<p>Servers on Render, Railway and most clouds have <strong>temporary disks</strong>: files vanish at the next deploy or restart, and with two servers, each has different files. Store uploads in <strong>object storage</strong>: Amazon S3, Cloudflare R2, Cloudinary (images), Supabase Storage.</p>
+<div class="hl"><pre><span></span><code><span class="c1">// a common pattern: upload to memory, then send to S3</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">upload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">multer</span><span class="p">({</span><span class="w"> </span><span class="nx">storage</span><span class="o">:</span><span class="w"> </span><span class="nx">multer</span><span class="p">.</span><span class="nx">memoryStorage</span><span class="p">(),</span><span class="w"> </span><span class="nx">limits</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fileSize</span><span class="o">:</span><span class="w"> </span><span class="mf">5</span><span class="nx">_000_000</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="c1">// then: await s3.send(new PutObjectCommand({ Bucket, Key, Body: req.file.buffer, ContentType: req.file.mimetype }));</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Pre-signed URLs</p>
+<p>For large files, let the browser upload <strong>directly</strong> to S3/R2 with a short-lived "pre-signed URL" your API creates. The file never passes through your server.</p>
+</div>
+<h2 id="uploads-logs-shutdown--logging">Logging</h2>
+<p><code>console.log</code> is fine while learning. In production you want logs that are <strong>structured</strong> (JSON, so tools can search them), <strong>levelled</strong> (info, warn, error), and that <strong>never contain secrets</strong>.</p>
+<h3 id="uploads-logs-shutdown--request-logs-with-morgan">Request logs with morgan</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">morgan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"morgan"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">morgan</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">NODE_ENV</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"production"</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"combined"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"dev"</span><span class="p">));</span>
+<span class="c1">// dev:  GET /api/notes 200 12.345 ms - 512</span>
+</code></pre></div>
+
+<h3 id="uploads-logs-shutdown--app-logs-with-pino">App logs with pino</h3>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>pino<span class="w"> </span>pino-http
+npm<span class="w"> </span>install<span class="w"> </span>pino-pretty<span class="w"> </span>--save-dev
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// src/config/logger.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">pino</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"pino"</span><span class="p">);</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pino</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">level</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">LOG_LEVEL</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"info"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">redact</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"req.headers.authorization"</span><span class="p">,</span><span class="w"> </span><span class="s2">"req.headers.cookie"</span><span class="p">,</span><span class="w"> </span><span class="s2">"password"</span><span class="p">,</span><span class="w"> </span><span class="s2">"*.password"</span><span class="p">],</span><span class="w">   </span><span class="c1">// hide secrets</span>
+<span class="w">  </span><span class="p">...(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">NODE_ENV</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"production"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">transport</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">target</span><span class="o">:</span><span class="w"> </span><span class="s2">"pino-pretty"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">logger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./config/logger"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">require</span><span class="p">(</span><span class="s2">"pino-http"</span><span class="p">)({</span><span class="w"> </span><span class="nx">logger</span><span class="w"> </span><span class="p">}));</span><span class="w">     </span><span class="c1">// logs every request, gives you req.log</span>
+
+<span class="nx">logger</span><span class="p">.</span><span class="nx">info</span><span class="p">({</span><span class="w"> </span><span class="nx">userId</span><span class="o">:</span><span class="w"> </span><span class="mf">7</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">"User logged in"</span><span class="p">);</span>
+<span class="nx">logger</span><span class="p">.</span><span class="nx">warn</span><span class="p">({</span><span class="w"> </span><span class="nx">ip</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">ip</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">"Too many login attempts"</span><span class="p">);</span>
+<span class="nx">logger</span><span class="p">.</span><span class="nx">error</span><span class="p">({</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">"Payment failed"</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fatal</code> / <code>error</code></td>
+<td>Something broke; someone should look</td>
+</tr>
+<tr>
+<td><code>warn</code></td>
+<td>Odd but handled (failed logins, slow queries)</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td>Normal milestones (server started, user registered)</td>
+</tr>
+<tr>
+<td><code>debug</code></td>
+<td>Details only while debugging</td>
+</tr>
+</tbody>
+</table>
+<div class="box warn">
+<p class="box-t">Never log</p>
+<p>Passwords, tokens, full cookies, card numbers, or whole request bodies on auth routes. Logs are often stored for months and read by many people.</p>
+</div>
+<p>Give each request an id (pino-http does) and include it in error responses, so a user's "error ID 3f9a…" leads you straight to the log line.</p>
+<h2 id="uploads-logs-shutdown--crashes-you-didn-t-catch">Crashes you didn't catch</h2>
+<div class="hl"><pre><span></span><code><span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"unhandledRejection"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">reason</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">logger</span><span class="p">.</span><span class="nx">fatal</span><span class="p">({</span><span class="w"> </span><span class="nx">reason</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">"Unhandled promise rejection"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">shutdown</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"uncaughtException"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">logger</span><span class="p">.</span><span class="nx">fatal</span><span class="p">({</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">"Uncaught exception"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">shutdown</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span><span class="w">                    </span><span class="c1">// the app may be in a broken state: restart it</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p>A <strong>process manager</strong> (PM2, Docker's restart policy, or your host) restarts the app after it exits.</p>
+<h2 id="uploads-logs-shutdown--graceful-shutdown">Graceful shutdown</h2>
+<p>When you deploy, the host sends your app a <strong>SIGTERM</strong> signal ("please stop"). If the app just dies, requests in progress get cut off and database connections are left hanging.</p>
+<p>A <strong>graceful shutdown</strong>: stop accepting new requests, let current ones finish, close the database, then exit.</p>
+<div class="hl"><pre><span></span><code><span class="c1">// src/server.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./app"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./config/db"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">logger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./config/logger"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">logger</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="sb">`API on </span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="nx">shuttingDown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">shutdown</span><span class="p">(</span><span class="nx">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">shuttingDown</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">shuttingDown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">logger</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s2">"Shutting down..."</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">force</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">1</span><span class="p">),</span><span class="w"> </span><span class="mf">10</span><span class="nx">_000</span><span class="p">).</span><span class="nx">unref</span><span class="p">();</span><span class="w">   </span><span class="c1">// give up after 10 s</span>
+
+<span class="w">  </span><span class="nx">server</span><span class="p">.</span><span class="nx">close</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">          </span><span class="c1">// stops new connections, waits for open requests</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">await</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">end</span><span class="p">();</span><span class="w">               </span><span class="c1">// close database connections (Prisma: prisma.$disconnect())</span>
+<span class="w">      </span><span class="nx">logger</span><span class="p">.</span><span class="nx">info</span><span class="p">(</span><span class="s2">"Closed cleanly"</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="nx">code</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">logger</span><span class="p">.</span><span class="nx">error</span><span class="p">({</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="s2">"Error while closing"</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"SIGTERM"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">shutdown</span><span class="p">(</span><span class="mf">0</span><span class="p">));</span><span class="w">   </span><span class="c1">// from your host / Docker / PM2</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"SIGINT"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">shutdown</span><span class="p">(</span><span class="mf">0</span><span class="p">));</span><span class="w">    </span><span class="c1">// Ctrl+C</span>
+</code></pre></div>
+
+<div class="box analogy">
+<p class="box-t">Closing a shop</p>
+<p>You don't push customers out at 9 pm sharp. You lock the door for new people, serve the ones still inside, cash up the register (close the database), and then switch off the lights.</p>
+</div>
+<h2 id="uploads-logs-shutdown--health-checks">Health checks</h2>
+<p>Hosts and load balancers ping a URL to see if your app is alive:</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/health"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span><span class="s2">"SELECT 1"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span><span class="w"> </span><span class="nx">uptime</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">uptime</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">503</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"db_unavailable"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Add avatar upload with multer: 2 MB limit, images only, random filenames. Try uploading a PDF and a 5 MB photo.</li>
+<li>Replace <code>console.log</code> with pino, and make sure the <code>Authorization</code> header is redacted.</li>
+<li>Add graceful shutdown. Start a slow route (<code>await new Promise(r =&gt; setTimeout(r, 5000))</code>), call it, press Ctrl+C immediately, and watch the request finish before the app exits.</li>
+<li>Add <code>/api/health</code> that checks the database.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Why rename uploaded files with random names?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Shorter names</button>
+<button class="opt" type="button" data-i="1">The original name can contain paths like ../ or overwrite other files</button>
+</div><p class="exp" hidden>Never trust client-provided file names.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why not keep uploads on the server's disk on Render or Railway?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Disks are slow</button>
+<button class="opt" type="button" data-i="1">The disk is temporary and not shared between instances, so files disappear</button>
+</div><p class="exp" hidden>Use object storage like S3, R2 or Cloudinary.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does server.close() do during shutdown?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Kills all requests immediately</button>
+<button class="opt" type="button" data-i="1">Stops accepting new connections and waits for current requests to finish</button>
+</div><p class="exp" hidden>Then close the database and exit.</p></div>
+<div class="q" data-correct="1"><p class="qt">Which should never be logged?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The request path</button>
+<button class="opt" type="button" data-i="1">Passwords and tokens</button>
+</div><p class="exp" hidden>Use pino's redact option.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>multer reads multipart uploads: limit size, allow-list types, random names, handle its errors.</li>
+<li>In production, store files in object storage (S3, R2, Cloudinary), not the server disk.</li>
+<li>morgan for request lines; pino for structured, levelled JSON logs with secrets redacted.</li>
+<li>Log and exit on uncaught errors; a process manager restarts the app.</li>
+<li>Graceful shutdown on SIGTERM/SIGINT: <code>server.close()</code> → close the DB → exit, with a timeout.</li>
+</ul>
+</div>

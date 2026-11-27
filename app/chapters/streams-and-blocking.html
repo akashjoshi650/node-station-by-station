@@ -1,0 +1,182 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What buffers are: how Node holds raw bytes</li>
+<li>Streams: processing big data piece by piece instead of all at once</li>
+<li>Piping streams together, e.g. compressing a file or streaming a video</li>
+<li>Blocking vs non-blocking code, and how to see the difference yourself</li>
+</ul>
+</div>
+<h2 id="streams-and-blocking--buffers-raw-bytes">Buffers: raw bytes</h2>
+<p>Computers store everything as <strong>bytes</strong> (numbers from 0 to 255). Text, images, videos: all bytes. A <strong>Buffer</strong> is Node's container for raw bytes.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="s2">"Hi!"</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">buf</span><span class="p">);</span><span class="w">              </span><span class="c1">// &lt;Buffer 48 69 21&gt;  ← the bytes, shown in hexadecimal</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">buf</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span><span class="w">       </span><span class="c1">// 3 bytes</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">buf</span><span class="p">.</span><span class="nx">toString</span><span class="p">());</span><span class="w">   </span><span class="c1">// "Hi!"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">Buffer</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="s2">"नमस्ते"</span><span class="p">).</span><span class="nx">length</span><span class="p">);</span><span class="w">   </span><span class="c1">// 18 — some characters take several bytes</span>
+</code></pre></div>
+
+<p>When you read a file <strong>without</strong> <code>"utf8"</code>, you get a Buffer. You'll meet buffers with file uploads, images and encryption.</p>
+<h2 id="streams-and-blocking--streams-one-spoonful-at-a-time">Streams: one spoonful at a time</h2>
+<p>Reading a 4 GB video with <code>readFile</code> loads <strong>all 4 GB into memory</strong> before you can do anything. With many users, the server runs out of memory.</p>
+<p>A <strong>stream</strong> processes data in small <strong>chunks</strong> as it arrives.</p>
+<div class="box analogy">
+<p class="box-t">Think of drinking through a straw</p>
+<p>You don't need the whole glass in your mouth at once. Data flows a little at a time: you start using it immediately, and you never need much space. Watching a YouTube video while it's still downloading is streaming.</p>
+</div>
+<p>There are four kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Stream</th>
+<th>Does</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Readable</strong></td>
+<td>You read from it</td>
+<td><code>fs.createReadStream</code>, an incoming request (<code>req</code>)</td>
+</tr>
+<tr>
+<td><strong>Writable</strong></td>
+<td>You write to it</td>
+<td><code>fs.createWriteStream</code>, the response (<code>res</code>)</td>
+</tr>
+<tr>
+<td><strong>Duplex</strong></td>
+<td>Both</td>
+<td>A network socket</td>
+</tr>
+<tr>
+<td><strong>Transform</strong></td>
+<td>Changes data as it passes</td>
+<td><code>zlib.createGzip()</code> (compression)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="streams-and-blocking--reading-a-big-file-chunk-by-chunk">Reading a big file chunk by chunk</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:fs"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">stream</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">createReadStream</span><span class="p">(</span><span class="s2">"big-log.txt"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">encoding</span><span class="o">:</span><span class="w"> </span><span class="s2">"utf8"</span><span class="w"> </span><span class="p">});</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+
+<span class="nx">stream</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">chunk</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">             </span><span class="c1">// runs for each chunk (64 KB by default)</span>
+<span class="w">  </span><span class="nx">lines</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">chunk</span><span class="p">.</span><span class="nx">split</span><span class="p">(</span><span class="s2">"\n"</span><span class="p">).</span><span class="nx">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="p">});</span>
+<span class="nx">stream</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"end"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Lines:"</span><span class="p">,</span><span class="w"> </span><span class="nx">lines</span><span class="p">));</span>
+<span class="nx">stream</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">));</span>
+</code></pre></div>
+
+<h3 id="streams-and-blocking--piping-connecting-streams-like-water-pipes">Piping: connecting streams like water pipes</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:fs"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">zlib</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:zlib"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">pipeline</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:stream/promises"</span><span class="p">);</span>
+
+<span class="c1">// read → compress → write, without ever loading the whole file</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">pipeline</span><span class="p">(</span>
+<span class="w">  </span><span class="nx">fs</span><span class="p">.</span><span class="nx">createReadStream</span><span class="p">(</span><span class="s2">"big-log.txt"</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">zlib</span><span class="p">.</span><span class="nx">createGzip</span><span class="p">(),</span>
+<span class="w">  </span><span class="nx">fs</span><span class="p">.</span><span class="nx">createWriteStream</span><span class="p">(</span><span class="s2">"big-log.txt.gz"</span><span class="p">)</span>
+<span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Compressed!"</span><span class="p">);</span>
+</code></pre></div>
+
+<p><code>pipeline</code> connects them, handles errors in any stage, and cleans up properly. Prefer it over the older <code>.pipe()</code>.</p>
+<h3 id="streams-and-blocking--streaming-a-file-to-a-user">Streaming a file to a user</h3>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/download/report"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">setHeader</span><span class="p">(</span><span class="s2">"Content-Type"</span><span class="p">,</span><span class="w"> </span><span class="s2">"application/pdf"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">fs</span><span class="p">.</span><span class="nx">createReadStream</span><span class="p">(</span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">,</span><span class="w"> </span><span class="s2">"report.pdf"</span><span class="p">)).</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">res</span><span class="p">);</span><span class="w">   </span><span class="c1">// res is a writable stream</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p>The user starts receiving the file immediately, and your server's memory use stays tiny. (Express's <code>res.download()</code> and <code>res.sendFile()</code> stream for you.)</p>
+<h2 id="streams-and-blocking--blocking-vs-non-blocking-see-it-yourself">Blocking vs non-blocking: see it yourself</h2>
+<p>Remember the golden rule: <strong>don't block the event loop</strong>. Here's a server you can try:</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:fs"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/fast"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"I answer instantly"</span><span class="p">));</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/block"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">5000</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">end</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w">             </span><span class="c1">// ❌ synchronous: hogs the only thread for 5 s</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"Blocked for 5 seconds"</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/wait"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Promise</span><span class="p">((</span><span class="nx">r</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">r</span><span class="p">,</span><span class="w"> </span><span class="mf">5000</span><span class="p">));</span><span class="w">   </span><span class="c1">// ✅ asynchronous: the thread is free</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"Waited 5 seconds without blocking"</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="mf">3000</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"http://localhost:3000"</span><span class="p">));</span>
+</code></pre></div>
+
+<ol>
+<li>Open <code>/block</code> in one tab, then <strong>immediately</strong> open <code>/fast</code> in another. <code>/fast</code> hangs until <code>/block</code> finishes, because the only thread was busy.</li>
+<li>Now try <code>/wait</code>, then <code>/fast</code>. <code>/fast</code> answers instantly, because waiting with a timer doesn't block.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Blocking (synchronous)</th>
+<th>Non-blocking (asynchronous)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fs.readFileSync</code></td>
+<td><code>await fs.promises.readFile</code></td>
+</tr>
+<tr>
+<td>A huge <code>for</code> loop over millions of items</td>
+<td>Break it up, or move it to a worker thread</td>
+</tr>
+<tr>
+<td><code>crypto.pbkdf2Sync</code>, <code>bcrypt.hashSync</code></td>
+<td><code>crypto.pbkdf2</code> (callback/promisified), <code>await bcrypt.hash</code></td>
+</tr>
+<tr>
+<td><code>JSON.parse</code> of a 200 MB string</td>
+<td>Stream-parse it, or limit request sizes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="streams-and-blocking--when-you-really-need-heavy-cpu-work">When you really need heavy CPU work</h3>
+<p>Move it <strong>off</strong> the main thread with <strong>worker threads</strong> (<code>node:worker_threads</code>), a job queue (like BullMQ with Redis) processed by a separate worker process, or a service in another language. For most APIs you won't need this: databases do the heavy lifting.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Create a big file: <code>node -e "require('fs').writeFileSync('big.txt', 'hello world\n'.repeat(5_000_000))"</code>.</li>
+<li>Count its lines with <code>readFile</code>, then with <code>createReadStream</code>. Compare <code>process.memoryUsage().rss</code> after each.</li>
+<li>Compress it with <code>pipeline</code> + <code>zlib.createGzip()</code> and compare file sizes.</li>
+<li>Run the blocking server above and try the <code>/block</code> then <code>/fast</code> experiment.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Why stream a 4 GB file instead of readFile?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Streams are a newer API</button>
+<button class="opt" type="button" data-i="1">readFile loads all 4 GB into memory; streams process small chunks</button>
+<button class="opt" type="button" data-i="2">readFile can't read videos</button>
+</div><p class="exp" hidden>Streams keep memory use small and start work immediately.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does pipeline(read, gzip, write) do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Runs three programs</button>
+<button class="opt" type="button" data-i="1">Connects streams so data flows from reading, through compression, into writing, with error handling</button>
+</div><p class="exp" hidden>It's the safe way to connect streams.</p></div>
+<div class="q" data-correct="1"><p class="qt">You open /block then /fast in the demo server. What happens?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Both answer instantly</button>
+<button class="opt" type="button" data-i="1">/fast waits until /block's synchronous loop finishes</button>
+</div><p class="exp" hidden>The single thread is busy, so nothing else can run.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>A Buffer holds raw bytes; text, images and files are all bytes.</li>
+<li>Streams process data in chunks: readable, writable, duplex, transform.</li>
+<li>Connect streams with <code>pipeline()</code>; <code>req</code> and <code>res</code> are streams too.</li>
+<li>Synchronous heavy work blocks every user; use async APIs, streams, or worker threads.</li>
+</ul>
+</div>

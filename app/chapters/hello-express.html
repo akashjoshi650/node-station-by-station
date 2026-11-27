@@ -1,0 +1,245 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What Express is, and your first Express server</li>
+<li>Routing: methods, paths, URL parameters and query strings</li>
+<li>The <code>req</code> and <code>res</code> helpers you'll use every day</li>
+<li>Serving static files and splitting routes into files with <code>express.Router</code></li>
+</ul>
+</div>
+<h2 id="hello-express--what-is-express">What is Express?</h2>
+<p><strong>Express</strong> is a small, popular library for building web servers and APIs with Node. It handles the repetitive work (matching URLs, reading bodies, sending JSON) so you can focus on what your app does. Version <strong>5</strong> is the current one, and that's what this guide uses.</p>
+<h2 id="hello-express--your-first-express-server">Your first Express server</h2>
+<div class="hl"><pre><span></span><code>mkdir<span class="w"> </span>hello-express<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>hello-express
+npm<span class="w"> </span>init<span class="w"> </span>-y
+npm<span class="w"> </span>install<span class="w"> </span>express
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// server.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"Hello, Express!"</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/health"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Server running on http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code>node<span class="w"> </span>--watch<span class="w"> </span>server.js
+</code></pre></div>
+
+<p>Open <code>http://localhost:3000/api/health</code>. That's a real API endpoint.</p>
+<h2 id="hello-express--routing">Routing</h2>
+<p>A <strong>route</strong> = an HTTP <strong>method</strong> + a <strong>path</strong> + a <strong>handler function</strong>.</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">listNotes</span><span class="p">);</span><span class="w">          </span><span class="c1">// read all</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">createNote</span><span class="p">);</span><span class="w">        </span><span class="c1">// create</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="nx">getNote</span><span class="p">);</span><span class="w">        </span><span class="c1">// read one</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">patch</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="nx">updateNote</span><span class="p">);</span><span class="w">   </span><span class="c1">// update some fields</span>
+<span class="nx">app</span><span class="p">.</span><span class="ow">delete</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="nx">deleteNote</span><span class="p">);</span><span class="w">  </span><span class="c1">// delete</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="s2">"/api/ping"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"pong"</span><span class="p">));</span><span class="w">   </span><span class="c1">// any method</span>
+</code></pre></div>
+
+<div class="box analogy">
+<p class="box-t">Think of a reception desk</p>
+<p>Each route is a rule at reception: "people asking to <strong>GET /api/notes</strong> go to room 1; people asking to <strong>POST /api/notes</strong> go to room 2". Express checks the rules <strong>from top to bottom</strong> and sends each visitor to the first matching room.</p>
+</div>
+<p>Type URLs below and see which route matches and what Express puts in <code>req.params</code> and <code>req.query</code>:</p>
+<div class="demo" data-demo="routematch" data-arg=""></div>
+
+<h3 id="hello-express--url-parameters-req-params">URL parameters: <code>req.params</code></h3>
+<p>A part of the path starting with <code>:</code> is a <strong>parameter</strong>: a placeholder that matches anything.</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/users/:userId/notes/:noteId"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">);</span><span class="w">   </span><span class="c1">// { userId: "7", noteId: "42" } for /api/users/7/notes/42</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">Params and query values are always strings</p>
+<p><code>req.params.id</code> is <code>"42"</code>, not <code>42</code>. Convert with <code>Number(req.params.id)</code> and check it's valid before using it.</p>
+</div>
+<h3 id="hello-express--query-strings-req-query">Query strings: <code>req.query</code></h3>
+<div class="hl"><pre><span></span><code><span class="c1">// GET /api/products?category=shoes&amp;sort=price&amp;page=2</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/products"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">category</span><span class="p">,</span><span class="w"> </span><span class="nx">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"newest"</span><span class="p">,</span><span class="w"> </span><span class="nx">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">category</span><span class="p">,</span><span class="w"> </span><span class="nx">sort</span><span class="p">,</span><span class="w"> </span><span class="nx">page</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">page</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p>Use <strong>params</strong> to identify <strong>which</strong> thing (<code>/notes/42</code>), and <strong>query</strong> for <strong>options</strong> (filters, search, sorting, pages).</p>
+<h3 id="hello-express--express-5-path-rules">Express 5 path rules</h3>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/files/*splat"</span><span class="p">,</span><span class="w"> </span><span class="nx">handler</span><span class="p">);</span><span class="w">          </span><span class="c1">// wildcard must have a name; req.params.splat = ["a", "b.txt"]</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/report{.:format}"</span><span class="p">,</span><span class="w"> </span><span class="nx">handler</span><span class="p">);</span><span class="w">      </span><span class="c1">// optional part: /report or /report.pdf</span>
+</code></pre></div>
+
+<p>(Express 4 used <code>*</code> and <code>?</code> for these. If you copy old tutorials, this is the change that bites.)</p>
+<h2 id="hello-express--the-request-object-req">The request object: req</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Holds</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>req.params</code></td>
+<td>URL parameters</td>
+<td><code>{ id: "42" }</code></td>
+</tr>
+<tr>
+<td><code>req.query</code></td>
+<td>Query string values</td>
+<td><code>{ page: "2" }</code></td>
+</tr>
+<tr>
+<td><code>req.body</code></td>
+<td>The parsed body (needs a parser like <code>express.json()</code>)</td>
+<td><code>{ title: "Hi" }</code></td>
+</tr>
+<tr>
+<td><code>req.headers</code></td>
+<td>All headers (lowercase names)</td>
+<td><code>req.headers.authorization</code></td>
+</tr>
+<tr>
+<td><code>req.get(name)</code></td>
+<td>One header</td>
+<td><code>req.get("Content-Type")</code></td>
+</tr>
+<tr>
+<td><code>req.method</code></td>
+<td>The HTTP method</td>
+<td><code>"POST"</code></td>
+</tr>
+<tr>
+<td><code>req.path</code> / <code>req.originalUrl</code></td>
+<td>The path / the full URL</td>
+<td><code>"/api/notes"</code></td>
+</tr>
+<tr>
+<td><code>req.ip</code></td>
+<td>The client's IP address</td>
+<td><code>"::1"</code></td>
+</tr>
+<tr>
+<td><code>req.cookies</code></td>
+<td>Cookies (needs <code>cookie-parser</code>)</td>
+<td><code>{ token: "…" }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="hello-express--the-response-object-res">The response object: res</h2>
+<div class="hl"><pre><span></span><code><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s2">"text or HTML"</span><span class="p">);</span><span class="w">                       </span><span class="c1">// sends text, HTML or a Buffer</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">});</span><span class="w">                            </span><span class="c1">// sends JSON with the right Content-Type</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span><span class="w">                     </span><span class="c1">// set the status code, then send</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">204</span><span class="p">);</span><span class="w">                            </span><span class="c1">// status + default text, no body</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">redirect</span><span class="p">(</span><span class="s2">"/login"</span><span class="p">);</span><span class="w">                         </span><span class="c1">// 302 redirect</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">"Cache-Control"</span><span class="p">,</span><span class="w"> </span><span class="s2">"no-store"</span><span class="p">);</span><span class="w">           </span><span class="c1">// set a header</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">cookie</span><span class="p">(</span><span class="s2">"theme"</span><span class="p">,</span><span class="w"> </span><span class="s2">"dark"</span><span class="p">);</span><span class="w">                    </span><span class="c1">// set a cookie (station 24)</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">sendFile</span><span class="p">(</span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">,</span><span class="w"> </span><span class="s2">"report.pdf"</span><span class="p">));</span><span class="w">   </span><span class="c1">// stream a file</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">download</span><span class="p">(</span><span class="nx">filePath</span><span class="p">,</span><span class="w"> </span><span class="s2">"invoice.pdf"</span><span class="p">);</span><span class="w">          </span><span class="c1">// stream it as a download</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">One response per request</p>
+<p>Calling <code>res.json()</code> twice in one request crashes with <code>ERR_HTTP_HEADERS_SENT: Cannot set headers after they are sent</code>. Always <code>return</code> after sending inside an <code>if</code>:</p>
+<div class="hl"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Not found"</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+</code></pre></div>
+
+</div>
+<h2 id="hello-express--reading-json-bodies">Reading JSON bodies</h2>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">());</span><span class="w">     </span><span class="c1">// parse JSON bodies for every route below this line</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">title</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"title is required"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">(),</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h2 id="hello-express--serving-static-files">Serving static files</h2>
+<p>Put HTML, CSS, images and front-end JavaScript in a <code>public</code> folder:</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"node:path"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">,</span><span class="w"> </span><span class="s2">"public"</span><span class="p">)));</span>
+<span class="c1">// public/index.html  → http://localhost:3000/</span>
+<span class="c1">// public/logo.png    → http://localhost:3000/logo.png</span>
+</code></pre></div>
+
+<h2 id="hello-express--express-router-splitting-routes-into-files">express.Router: splitting routes into files</h2>
+<p>As routes grow, group them by feature. A <strong>Router</strong> is a "mini app" with its own routes.</p>
+<div class="hl"><pre><span></span><code><span class="c1">// routes/notes.routes.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">.</span><span class="nx">Router</span><span class="p">();</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">([]));</span><span class="w">            </span><span class="c1">// GET /api/notes</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/:id"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="p">}));</span><span class="w">   </span><span class="c1">// GET /api/notes/:id</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">));</span><span class="w">      </span><span class="c1">// POST /api/notes</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">router</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// app.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">notesRouter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./routes/notes.routes"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">notesRouter</span><span class="p">);</span><span class="w">       </span><span class="c1">// every route in the router starts with /api/notes</span>
+</code></pre></div>
+
+<p>Chain methods on one path with <code>router.route()</code>:</p>
+<div class="hl"><pre><span></span><code><span class="nx">router</span><span class="p">.</span><span class="nx">route</span><span class="p">(</span><span class="s2">"/:id"</span><span class="p">).</span><span class="nx">get</span><span class="p">(</span><span class="nx">getNote</span><span class="p">).</span><span class="nx">patch</span><span class="p">(</span><span class="nx">updateNote</span><span class="p">).</span><span class="ow">delete</span><span class="p">(</span><span class="nx">deleteNote</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="hello-express--a-404-for-unknown-routes">A 404 for unknown routes</h2>
+<p>Put this <strong>after</strong> all your routes; it catches anything that didn't match:</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`Cannot </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">originalUrl</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Build an Express server with:
+1. <code>GET /api/health</code> → <code>{ status: "ok" }</code>.
+2. <code>GET /api/greet/:name?lang=hi</code> → "Namaste, Asha!" when <code>lang=hi</code>, "Hello, Asha!" otherwise.
+3. <code>GET /api/products?maxPrice=500</code> filtering a hard-coded array of products.
+4. A <code>public/index.html</code> page, and a 404 handler.
+Test everything with Thunder Client or your browser.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">For GET /api/notes/42?sort=new, what is req.params.id?</p><div class="opts">
+<button class="opt" type="button" data-i="0">42 (a number)</button>
+<button class="opt" type="button" data-i="1">"42" (a string)</button>
+<button class="opt" type="button" data-i="2">"new"</button>
+</div><p class="exp" hidden>Params are strings; sort is in req.query.</p></div>
+<div class="q" data-correct="1"><p class="qt">How do you send a 201 with JSON?</p><div class="opts">
+<button class="opt" type="button" data-i="0">res.json(201, note)</button>
+<button class="opt" type="button" data-i="1">res.status(201).json(note)</button>
+<button class="opt" type="button" data-i="2">res.send(note).status(201)</button>
+</div><p class="exp" hidden>Set the status first, then send.</p></div>
+<div class="q" data-correct="1"><p class="qt">You get "Cannot set headers after they are sent". Why?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The server is down</button>
+<button class="opt" type="button" data-i="1">Your handler sent two responses, usually a missing <code>return</code> after an early res.json()</button>
+</div><p class="exp" hidden>One request, one response.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does app.use("/api/notes", notesRouter) do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Creates a note</button>
+<button class="opt" type="button" data-i="1">Mounts the router so its routes start with /api/notes</button>
+</div><p class="exp" hidden>router.get("/:id") becomes GET /api/notes/:id.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>A route = method + path + handler. Express checks routes top to bottom.</li>
+<li><code>req.params</code> identifies which thing; <code>req.query</code> holds options. Both are strings.</li>
+<li><code>res.status(code).json(data)</code>; one response per request (<code>return</code> early).</li>
+<li><code>app.use(express.json())</code> fills <code>req.body</code>; <code>express.static</code> serves files.</li>
+<li>Group routes with <code>express.Router()</code> and mount them with <code>app.use("/prefix", router)</code>.</li>
+</ul>
+</div>

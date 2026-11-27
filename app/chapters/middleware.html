@@ -1,0 +1,244 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What middleware is, and why everything in Express is built on it</li>
+<li>How <code>next()</code> passes a request along the chain</li>
+<li>Why the order of <code>app.use</code> matters so much</li>
+<li>Built-in, third-party and your own middleware (logging, auth, timing)</li>
+<li>Error-handling middleware</li>
+</ul>
+</div>
+<p>If you understand middleware, you understand Express. Really.</p>
+<h2 id="middleware--what-is-middleware">What is middleware?</h2>
+<p><strong>Middleware</strong> is a function that runs <strong>between</strong> the request arriving and the response being sent. It receives <code>req</code>, <code>res</code> and <code>next</code>, and it can:</p>
+<ol>
+<li><strong>look at or change</strong> <code>req</code> and <code>res</code> (e.g. read a token and attach <code>req.user</code>),</li>
+<li><strong>end the request</strong> by sending a response (e.g. "401 not logged in"),</li>
+<li>or <strong>pass it on</strong> to the next function by calling <code>next()</code>.</li>
+</ol>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">logger</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">originalUrl</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span><span class="w">                     </span><span class="c1">// ✅ pass the request to the next middleware/route</span>
+<span class="p">}</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">logger</span><span class="p">);</span><span class="w">              </span><span class="c1">// run for every request</span>
+</code></pre></div>
+
+<div class="box analogy">
+<p class="box-t">Think of airport security</p>
+<p>A passenger (the request) passes through stations in order: check-in (parse the body), ID check (authentication), security scan (validation), and finally the gate (your route handler). Each station can wave the passenger on (<code>next()</code>), or stop them ("you can't board": send a 401 or 400 response). The order of the stations matters: you can't check a boarding pass before it's printed.</p>
+</div>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="8" y="45" width="100" height="70" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="58.0" y="83.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#334155">Request</text><rect x="120" y="45" width="100" height="70" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="170.0" y="77.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#4c1d95">helmet()</text><text x="170.0" y="92.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#4c1d95" opacity="0.85">security headers</text><rect x="232" y="45" width="100" height="70" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="282.0" y="77.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#4c1d95">express.json()</text><text x="282.0" y="92.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#4c1d95" opacity="0.85">fills req.body</text><rect x="344" y="45" width="100" height="70" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="394.0" y="77.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#4c1d95">logger</text><text x="394.0" y="92.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#4c1d95" opacity="0.85">prints a line</text><rect x="456" y="45" width="100" height="70" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="506.0" y="77.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#7c2d12">requireAuth</text><text x="506.0" y="92.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#7c2d12" opacity="0.85">checks token</text><rect x="568" y="45" width="100" height="70" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="618.0" y="77.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">Route handler</text><text x="618.0" y="92.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#065f46" opacity="0.85">res.json(…)</text><path d="M108.0,80.0 L120.0,80.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M220.0,80.0 L232.0,80.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="226.0" y="36" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">next()</text><path d="M332.0,80.0 L344.0,80.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="338.0" y="36" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">next()</text><path d="M444.0,80.0 L456.0,80.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="450.0" y="36" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">next()</text><path d="M556.0,80.0 L568.0,80.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="562.0" y="36" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">next()</text><rect x="120" y="170" width="200" height="50" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.6"/><text x="220.0" y="192.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#7f1d1d">Error handler</text><text x="220.0" y="208.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#7f1d1d" opacity="0.85">(err, req, res, next)</text><rect x="420" y="170" width="140" height="50" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="490.0" y="192.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#7c2d12">Early response</text><text x="490.0" y="207.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="9.7" font-weight="400" fill="#7c2d12" opacity="0.85">401 Please log in</text><rect x="572" y="170" width="100" height="50" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="622.0" y="192.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Response</text><text x="622.0" y="208.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#065f46" opacity="0.85">200 OK</text><path d="M282.0,115.0 L282.0,170.0" fill="none" stroke="#ef4444" stroke-width="1.6" marker-end="url(#a5)"/><rect x="225.2" y="134.0" width="113.7" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="282.0" y="146.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#ef4444">next(err) / throw</text><path d="M506.0,115.0 L506.0,170.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="476.6" y="134.0" width="58.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="506.0" y="146.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#f97316">no token</text><path d="M618.0,115.0 L618.0,170.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><text xml:space="preserve" x="340" y="242" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="400" fill="#64748b" font-style="italic">Order of app.use() = order of the chain. Any step can stop the request.</text></svg></div><figcaption>A request flows through middleware in the order you registered it. Any step can respond early; errors jump straight to the error handler.</figcaption></figure>
+
+<p>Step through a request yourself. Turn middleware on and off and see what happens:</p>
+<div class="demo" data-demo="middleware" data-arg=""></div>
+
+<h2 id="middleware--the-three-things-middleware-can-do">The three things middleware can do</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// 1. Change req or res, then continue</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">addRequestTime</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">req</span><span class="p">.</span><span class="nx">requestTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. Stop the request with a response</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">requireJson</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"POST"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">req</span><span class="p">.</span><span class="nx">is</span><span class="p">(</span><span class="s2">"application/json"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">415</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Please send JSON"</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// no next(): it stops here</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. Report an error: jump to the error handler</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">checkMaintenance</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MAINTENANCE</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"true"</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">next</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"Down for maintenance"</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">The #1 middleware bug: forgetting next()</p>
+<p>If a middleware neither sends a response nor calls <code>next()</code>, the request <strong>hangs forever</strong> and the client spins until it times out.</p>
+</div>
+<h2 id="middleware--order-matters">Order matters</h2>
+<p>Express runs middleware and routes <strong>in the order you add them</strong>.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">helmet</span><span class="p">());</span><span class="w">                 </span><span class="c1">// 1. security headers for everything</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">cors</span><span class="p">({</span><span class="w"> </span><span class="nx">origin</span><span class="o">:</span><span class="w"> </span><span class="nx">CLIENT_URL</span><span class="w"> </span><span class="p">}));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">());</span><span class="w">           </span><span class="c1">// 2. parse JSON BEFORE any route reads req.body</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">logger</span><span class="p">);</span><span class="w">                   </span><span class="c1">// 3. log</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/auth"</span><span class="p">,</span><span class="w"> </span><span class="nx">authRoutes</span><span class="p">);</span><span class="w">  </span><span class="c1">// 4. routes</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">noteRoutes</span><span class="p">);</span><span class="w">   </span><span class="c1">//    auth only for notes</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">notFound</span><span class="p">);</span><span class="w">                 </span><span class="c1">// 5. nothing matched → 404</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">errorHandler</span><span class="p">);</span><span class="w">             </span><span class="c1">// 6. LAST: error handler</span>
+</code></pre></div>
+
+<p>If <code>express.json()</code> came after the routes, <code>req.body</code> would be <code>undefined</code> inside them.</p>
+<h2 id="middleware--where-middleware-can-be-attached">Where middleware can be attached</h2>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">logger</span><span class="p">);</span><span class="w">                              </span><span class="c1">// every request</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api/admin"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAdmin</span><span class="p">);</span><span class="w">          </span><span class="c1">// every request starting with /api/admin</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/me"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">getMe</span><span class="p">);</span><span class="w">       </span><span class="c1">// one route (list as many as you like)</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">requireAuth</span><span class="p">);</span><span class="w">                      </span><span class="c1">// every route in this router</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">noteSchema</span><span class="p">),</span><span class="w"> </span><span class="nx">createNote</span><span class="p">);</span><span class="w">   </span><span class="c1">// a chain</span>
+</code></pre></div>
+
+<h2 id="middleware--built-in-middleware">Built-in middleware</h2>
+<table>
+<thead>
+<tr>
+<th>Middleware</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express.json()</code></td>
+<td>Parses JSON bodies into <code>req.body</code></td>
+</tr>
+<tr>
+<td><code>express.urlencoded({ extended: true })</code></td>
+<td>Parses HTML form bodies</td>
+</tr>
+<tr>
+<td><code>express.static("public")</code></td>
+<td>Serves files from a folder</td>
+</tr>
+<tr>
+<td><code>express.text()</code> / <code>express.raw()</code></td>
+<td>Text or raw Buffer bodies (e.g. payment webhooks)</td>
+</tr>
+</tbody>
+</table>
+<p>Limit body size to protect your server: <code>express.json({ limit: "100kb" })</code>.</p>
+<h2 id="middleware--popular-third-party-middleware">Popular third-party middleware</h2>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>helmet<span class="w"> </span>cors<span class="w"> </span>morgan<span class="w"> </span>cookie-parser<span class="w"> </span>express-rate-limit
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>helmet</code></td>
+<td>Sets security headers</td>
+</tr>
+<tr>
+<td><code>cors</code></td>
+<td>Allows other origins to call your API (station 10)</td>
+</tr>
+<tr>
+<td><code>morgan</code></td>
+<td>Logs every request: <code>GET /api/notes 200 12 ms</code></td>
+</tr>
+<tr>
+<td><code>cookie-parser</code></td>
+<td>Fills <code>req.cookies</code></td>
+</tr>
+<tr>
+<td><code>express-rate-limit</code></td>
+<td>Limits how many requests a client can make (stops brute-force attacks)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="middleware--writing-your-own">Writing your own</h2>
+<h3 id="middleware--a-timer">A timer</h3>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">responseTime</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">hrtime</span><span class="p">.</span><span class="nx">bigint</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s2">"finish"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">                     </span><span class="c1">// runs after the response is sent</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">hrtime</span><span class="p">.</span><span class="nx">bigint</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">originalUrl</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">res</span><span class="p">.</span><span class="nx">statusCode</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">ms</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms`</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="middleware--an-auth-check-preview-of-station-25">An auth check (preview of station 25)</h3>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"Authorization"</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">""</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">header</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s2">"Bearer "</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">header</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">7</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">401</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Please log in"</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">verify</span><span class="p">(</span><span class="nx">token</span><span class="p">,</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">);</span><span class="w">   </span><span class="c1">// attach the user for later steps</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">401</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Invalid or expired token"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="middleware--middleware-with-settings-a-factory">Middleware with settings (a "factory")</h3>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">requireRole</span><span class="p">(</span><span class="nx">role</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="o">?</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">role</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">403</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Forbidden"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">();</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/users"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">requireRole</span><span class="p">(</span><span class="s2">"admin"</span><span class="p">),</span><span class="w"> </span><span class="nx">listUsers</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="middleware--error-handling-middleware">Error-handling middleware</h2>
+<p>A middleware with <strong>four</strong> parameters <code>(err, req, res, next)</code> is an <strong>error handler</strong>. Express jumps to it when:</p>
+<ul>
+<li>any middleware calls <code>next(err)</code>,</li>
+<li>any code <strong>throws</strong> inside a route,</li>
+<li>(Express 5) any <strong>async route's Promise rejects</strong>, so you don't need try/catch in every async handler.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">errorHandler</span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">statusCode</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">500</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="nx">status</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">500</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"Something went wrong"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">,</span><span class="w">   </span><span class="c1">// don't leak internals</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">errorHandler</span><span class="p">);</span><span class="w">   </span><span class="c1">// register it LAST</span>
+</code></pre></div>
+
+<p>Station 15 builds a complete, professional version.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Write a <code>logger</code> middleware that prints method, URL and how long the request took.</li>
+<li>Write <code>requireApiKey</code> that checks <code>req.get("x-api-key") === process.env.API_KEY</code>, and apply it only to <code>/api/admin</code>.</li>
+<li>Deliberately forget <code>next()</code> in the logger and watch the browser spin. Then fix it.</li>
+<li>Move <code>app.use(express.json())</code> below your routes and see <code>req.body</code> become undefined.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What are a middleware's three options?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Only call next()</button>
+<button class="opt" type="button" data-i="1">Change req/res and call next(), send a response to stop, or call next(err)</button>
+<button class="opt" type="button" data-i="2">Only send a response</button>
+</div><p class="exp" hidden>It can pass on, stop, or report an error.</p></div>
+<div class="q" data-correct="1"><p class="qt">Your API hangs forever on one route. Likely cause?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The route is too slow</button>
+<button class="opt" type="button" data-i="1">A middleware neither sent a response nor called next()</button>
+</div><p class="exp" hidden>Every middleware must do one or the other.</p></div>
+<div class="q" data-correct="1"><p class="qt">How does Express recognise an error handler?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Its name contains "error"</button>
+<button class="opt" type="button" data-i="1">It has four parameters: (err, req, res, next)</button>
+</div><p class="exp" hidden>Register it after all routes.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why must express.json() come before your routes?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's faster</button>
+<button class="opt" type="button" data-i="1">Routes registered earlier would run before the body is parsed, so req.body would be undefined</button>
+</div><p class="exp" hidden>Middleware runs in registration order.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Middleware = <code>(req, res, next)</code>: change things and <code>next()</code>, respond to stop, or <code>next(err)</code>.</li>
+<li>Middleware runs in the order you register it: parsers first, routes, then 404, then the error handler.</li>
+<li>Attach it globally (<code>app.use</code>), to a path, to a router, or to single routes.</li>
+<li>helmet, cors, morgan, cookie-parser, express-rate-limit are the common ones.</li>
+<li>Error handlers have 4 parameters and go last; Express 5 forwards async errors automatically.</li>
+</ul>
+</div>

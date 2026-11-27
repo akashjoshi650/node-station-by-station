@@ -1,0 +1,98 @@
+{
+  "id": "node",
+  "title": "Node, Station by Station",
+  "short_name": "Node Stations",
+  "description": "A zero-to-hero backend guide for complete beginners: Node.js, Express, REST APIs, SQL, authentication, security, testing and deployment, with live demos and a real SQL playground.",
+  "search_placeholder": "Search: middleware, JOIN, JWT\u2026",
+  "intro_html": "A zero-to-hero backend guide, written so that <b>anyone can follow it, even with no coding experience</b>. {total} stations take you from \"what is a server?\" to a tested, deployed API with Node.js, Express and SQL. With live demos, a real SQL playground, quizzes and code you can copy.",
+  "footer_html": "Study notes written with AI help, based on a personal Node, Express &amp; SQL guide. Free and open source. Progress is saved in this browser only. Spotted a mistake or have an idea? <a href=\"{suggest}\" target=\"_blank\" rel=\"noopener\">Suggest a station</a>.",
+  "repo": "akashjoshi650/node-station-by-station",
+  "shortcuts": [
+    {
+      "name": "SQL from zero",
+      "id": "sql-from-zero"
+    },
+    {
+      "name": "Middleware",
+      "id": "middleware"
+    },
+    {
+      "name": "Interview prep",
+      "id": "interview-prep"
+    }
+  ],
+  "lines": [
+    {
+      "name": "Foundations",
+      "color": "red",
+      "from": 0,
+      "to": 5
+    },
+    {
+      "name": "Node.js line",
+      "color": "blue",
+      "from": 6,
+      "to": 11
+    },
+    {
+      "name": "Express line",
+      "color": "amber",
+      "from": 12,
+      "to": 16
+    },
+    {
+      "name": "SQL line",
+      "color": "green",
+      "from": 17,
+      "to": 21
+    },
+    {
+      "name": "Data and users",
+      "color": "purple",
+      "from": 22,
+      "to": 26
+    },
+    {
+      "name": "Real-world line",
+      "color": "pink",
+      "from": 27,
+      "to": 33
+    }
+  ],
+  "stations": {
+    "0": "Start here",
+    "1": "How the web works",
+    "2": "Your developer setup",
+    "3": "JavaScript from zero",
+    "4": "JavaScript for the backend",
+    "5": "Async JavaScript",
+    "6": "What is Node.js?",
+    "7": "Modules and npm",
+    "8": "Core modules",
+    "9": "Streams and blocking",
+    "10": "HTTP deep dive",
+    "11": "A server without Express",
+    "12": "Hello Express",
+    "13": "Middleware",
+    "14": "REST APIs",
+    "15": "Errors and validation",
+    "16": "MVC and structure",
+    "17": "SQL from zero",
+    "18": "Creating tables",
+    "19": "GROUP BY and JOINs",
+    "20": "SQL level-up",
+    "21": "Database design",
+    "22": "Node meets SQL",
+    "23": "ORMs: Prisma",
+    "24": "Cookies and sessions",
+    "25": "Auth: bcrypt and JWT",
+    "26": "Security checklist",
+    "27": "Uploads, logs, shutdown",
+    "28": "Testing APIs",
+    "29": "Capstone: Notes API",
+    "30": "Deployment",
+    "31": "Debugging",
+    "32": "Practice exercises",
+    "33": "Interview prep"
+  }
+}

@@ -1,0 +1,326 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Installing a real database (MySQL or PostgreSQL), or using SQLite with zero setup</li>
+<li><code>CREATE TABLE</code> with data types and constraints that protect your data</li>
+<li>Adding, changing and removing rows: INSERT, UPDATE, DELETE</li>
+<li>Changing a table later with ALTER TABLE</li>
+<li>The main differences between MySQL, PostgreSQL and SQLite</li>
+</ul>
+</div>
+<h2 id="creating-tables--getting-a-database-on-your-computer">Getting a database on your computer</h2>
+<p>You can do everything in this station in the playground below. When you want a real one:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>How</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQLite</strong></td>
+<td>Nothing to install: one file. <code>npm install better-sqlite3</code></td>
+<td>Learning, small apps, tests</td>
+</tr>
+<tr>
+<td><strong>MySQL</strong></td>
+<td>MySQL Installer (Windows), <code>brew install mysql</code> (Mac), or Docker</td>
+<td>Very common in jobs, hosting, PHP/Node shops</td>
+</tr>
+<tr>
+<td><strong>PostgreSQL</strong></td>
+<td>postgresql.org installer, <code>brew install postgresql</code>, or Docker</td>
+<td>Modern startups, advanced features</td>
+</tr>
+<tr>
+<td><strong>Cloud</strong></td>
+<td>Free tiers: Neon or Supabase (Postgres), Aiven (MySQL)</td>
+<td>No local install, ready for deployment</td>
+</tr>
+</tbody>
+</table>
+<p>With Docker (station 30) one line starts each:</p>
+<div class="hl"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>pg<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>secret<span class="w"> </span>-p<span class="w"> </span><span class="m">5432</span>:5432<span class="w"> </span>-d<span class="w"> </span>postgres:17
+docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="nv">MYSQL_ROOT_PASSWORD</span><span class="o">=</span>secret<span class="w"> </span>-p<span class="w"> </span><span class="m">3306</span>:3306<span class="w"> </span>-d<span class="w"> </span>mysql:8.4
+</code></pre></div>
+
+<p>A GUI makes life easier: <strong>TablePlus</strong>, <strong>DBeaver</strong> (free), <strong>MySQL Workbench</strong>, <strong>pgAdmin</strong>, or the VS Code "SQLTools" extension.</p>
+<h2 id="creating-tables--create-database">CREATE DATABASE</h2>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">notes_app</span><span class="p">;</span><span class="w">   </span><span class="c1">-- MySQL &amp; PostgreSQL</span>
+<span class="n">USE</span><span class="w"> </span><span class="n">notes_app</span><span class="p">;</span><span class="w">               </span><span class="c1">-- MySQL: switch to it   (psql: \c notes_app)</span>
+</code></pre></div>
+
+<h2 id="creating-tables--create-table">CREATE TABLE</h2>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">id</span><span class="w">            </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="n">AUTOINCREMENT</span><span class="p">,</span><span class="w">   </span><span class="c1">-- SQLite style (see the table below)</span>
+<span class="w">  </span><span class="n">name</span><span class="w">          </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">email</span><span class="w">         </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">255</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">UNIQUE</span><span class="p">,</span>
+<span class="w">  </span><span class="n">age</span><span class="w">           </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">13</span><span class="p">),</span>
+<span class="w">  </span><span class="k">role</span><span class="w">          </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="s1">'user'</span><span class="p">,</span>
+<span class="w">  </span><span class="n">created_at</span><span class="w">    </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<p>Each line is <code>column_name  TYPE  constraints</code>.</p>
+<h3 id="creating-tables--common-data-types">Common data types</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>MySQL</th>
+<th>PostgreSQL</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole number</td>
+<td><code>INT</code>, <code>BIGINT</code></td>
+<td><code>INTEGER</code>, <code>BIGINT</code></td>
+<td>ids, counts, ages</td>
+</tr>
+<tr>
+<td>Exact decimal</td>
+<td><code>DECIMAL(10,2)</code></td>
+<td><code>NUMERIC(10,2)</code></td>
+<td><strong>money</strong> (never FLOAT for money)</td>
+</tr>
+<tr>
+<td>Short text</td>
+<td><code>VARCHAR(255)</code></td>
+<td><code>VARCHAR(255)</code> or <code>TEXT</code></td>
+<td>names, emails</td>
+</tr>
+<tr>
+<td>Long text</td>
+<td><code>TEXT</code></td>
+<td><code>TEXT</code></td>
+<td>note bodies, descriptions</td>
+</tr>
+<tr>
+<td>True/false</td>
+<td><code>BOOLEAN</code> (stored as 0/1)</td>
+<td><code>BOOLEAN</code></td>
+<td>flags like <code>pinned</code></td>
+</tr>
+<tr>
+<td>Date &amp; time</td>
+<td><code>DATETIME</code>, <code>TIMESTAMP</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>created_at, deadlines</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td><code>JSON</code></td>
+<td><code>JSONB</code></td>
+<td>flexible extra data</td>
+</tr>
+</tbody>
+</table>
+<h3 id="creating-tables--constraints-rules-the-database-enforces">Constraints: rules the database enforces</h3>
+<table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRIMARY KEY</code></td>
+<td>Unique id for each row, never NULL</td>
+</tr>
+<tr>
+<td><code>NOT NULL</code></td>
+<td>A value is required</td>
+</tr>
+<tr>
+<td><code>UNIQUE</code></td>
+<td>No two rows can share this value (e.g. email)</td>
+</tr>
+<tr>
+<td><code>DEFAULT x</code></td>
+<td>Use x when no value is given</td>
+</tr>
+<tr>
+<td><code>CHECK (condition)</code></td>
+<td>Reject rows that break the rule</td>
+</tr>
+<tr>
+<td><code>REFERENCES other(id)</code></td>
+<td>Must match a row in another table (a <strong>foreign key</strong>)</td>
+</tr>
+</tbody>
+</table>
+<div class="box key">
+<p class="box-t">Constraints are your last line of defence</p>
+<p>Your Zod validation can have a bug; a script can skip your API. Constraints in the database <strong>always</strong> apply. Two users signing up with the same email at the same millisecond? <code>UNIQUE</code> stops the second one.</p>
+</div>
+<h3 id="creating-tables--auto-increment-ids-in-each-database">Auto-increment ids in each database</h3>
+<div class="hl"><pre><span></span><code><span class="c1">-- MySQL</span>
+<span class="n">id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span>
+
+<span class="c1">-- PostgreSQL (modern)</span>
+<span class="n">id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">GENERATED</span><span class="w"> </span><span class="n">ALWAYS</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">IDENTITY</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w">      </span><span class="c1">-- or the older: id SERIAL PRIMARY KEY</span>
+
+<span class="c1">-- SQLite</span>
+<span class="n">id</span><span class="w"> </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="n">AUTOINCREMENT</span>
+</code></pre></div>
+
+<h2 id="creating-tables--foreign-keys-linking-tables">Foreign keys: linking tables</h2>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="n">id</span><span class="w">          </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="n">AUTOINCREMENT</span><span class="p">,</span>
+<span class="w">  </span><span class="n">user_id</span><span class="w">     </span><span class="nb">INTEGER</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">users</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
+<span class="w">  </span><span class="n">title</span><span class="w">       </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">body</span><span class="w">        </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">  </span><span class="n">pinned</span><span class="w">      </span><span class="nb">BOOLEAN</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">FALSE</span><span class="p">,</span>
+<span class="w">  </span><span class="n">created_at</span><span class="w">  </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<p><code>user_id REFERENCES users(id)</code> means every note <strong>must</strong> belong to a real user. <code>ON DELETE CASCADE</code> means deleting a user deletes their notes too. Other options: <code>ON DELETE SET NULL</code> (keep the row, clear the link) or the default <code>RESTRICT</code> (refuse to delete the user while notes exist).</p>
+<h2 id="creating-tables--insert-adding-rows">INSERT: adding rows</h2>
+<div class="hl"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'Asha'</span><span class="p">,</span><span class="w"> </span><span class="s1">'asha@example.com'</span><span class="p">,</span><span class="w"> </span><span class="mi">24</span><span class="p">);</span>
+
+<span class="c1">-- several rows at once</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="s1">'Ravi'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ravi@example.com'</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="s1">'Meera'</span><span class="p">,</span><span class="w"> </span><span class="s1">'meera@example.com'</span><span class="p">,</span><span class="w"> </span><span class="mi">27</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Columns you leave out get their <code>DEFAULT</code> (or NULL). The <code>id</code> is filled in automatically.</p>
+<p>Get the new row back:</p>
+<div class="hl"><pre><span></span><code><span class="c1">-- PostgreSQL and SQLite: RETURNING</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'Kabir'</span><span class="p">,</span><span class="w"> </span><span class="s1">'kabir@example.com'</span><span class="p">)</span><span class="w"> </span><span class="n">RETURNING</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="p">;</span>
+<span class="c1">-- MySQL: read result.insertId in Node (station 22)</span>
+</code></pre></div>
+
+<h2 id="creating-tables--update-changing-rows">UPDATE: changing rows</h2>
+<div class="hl"><pre><span></span><code><span class="k">UPDATE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Pune'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">city</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Goa'</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ravi@example.com'</span><span class="p">;</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">9</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Books'</span><span class="p">;</span><span class="w">   </span><span class="c1">-- 10% off all books</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">Never forget the WHERE</p>
+<p><code>UPDATE users SET role = 'admin';</code> makes <strong>every</strong> user an admin. <code>DELETE FROM notes;</code> deletes <strong>every</strong> note. Write the <code>WHERE</code> first, and test it with a <code>SELECT</code> before turning it into an <code>UPDATE</code> or <code>DELETE</code>.</p>
+</div>
+<h2 id="creating-tables--delete-removing-rows">DELETE: removing rows</h2>
+<div class="hl"><pre><span></span><code><span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="p">;</span>
+<span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="s1">'2025-01-01'</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Many apps use <strong>soft delete</strong> instead: add <code>deleted_at TIMESTAMP NULL</code> and set it, rather than really deleting. Then the data can be restored, and queries add <code>WHERE deleted_at IS NULL</code>.</p>
+<h2 id="creating-tables--practise-build-and-change-tables">Practise: build and change tables</h2>
+<p>The playground below starts <strong>empty</strong>. Run the samples in order: create a table, insert rows, update, delete. Try breaking the constraints and read the errors.</p>
+<div class="demo" data-demo="sql" data-arg="ddl"></div>
+
+<h2 id="creating-tables--alter-table-changing-structure-later">ALTER TABLE: changing structure later</h2>
+<div class="hl"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">phone</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">RENAME</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">phone</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">mobile</span><span class="p">;</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">DROP</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">mobile</span><span class="p">;</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">ADD</span><span class="w"> </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="n">title_not_blank</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="k">LENGTH</span><span class="p">(</span><span class="n">title</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">   </span><span class="c1">-- MySQL 8 / Postgres</span>
+
+<span class="c1">-- changing a column's type differs per database:</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">MODIFY</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">150</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span><span class="w">   </span><span class="c1">-- MySQL</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="k">ALTER</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">150</span><span class="p">);</span><span class="w">        </span><span class="c1">-- PostgreSQL</span>
+</code></pre></div>
+
+<p><code>DROP TABLE notes;</code> deletes the whole table and its data. <code>TRUNCATE TABLE notes;</code> empties it but keeps the structure.</p>
+<div class="box tip">
+<p class="box-t">Migrations</p>
+<p>In a team, every structure change is saved as a numbered file (<code>003_add_phone_to_users.sql</code>) and run in order on every computer and server. That's called a <strong>migration</strong>. Prisma (station 23) and Knex create and run them for you.</p>
+</div>
+<h2 id="creating-tables--mysql-vs-postgresql-vs-sqlite">MySQL vs PostgreSQL vs SQLite</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MySQL</th>
+<th>PostgreSQL</th>
+<th>SQLite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs as</td>
+<td>A server</td>
+<td>A server</td>
+<td>A file inside your app</td>
+</tr>
+<tr>
+<td>Auto id</td>
+<td><code>AUTO_INCREMENT</code></td>
+<td><code>GENERATED ... AS IDENTITY</code> / <code>SERIAL</code></td>
+<td><code>INTEGER PRIMARY KEY</code></td>
+</tr>
+<tr>
+<td>Placeholders in Node</td>
+<td><code>?</code></td>
+<td><code>$1, $2</code></td>
+<td><code>?</code></td>
+</tr>
+<tr>
+<td><code>RETURNING</code></td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Case-insensitive search</td>
+<td><code>LIKE</code> usually is</td>
+<td><code>ILIKE</code></td>
+<td><code>LIKE</code> (ASCII)</td>
+</tr>
+<tr>
+<td>Strengths</td>
+<td>Everywhere, simple, fast reads</td>
+<td>Strict, powerful (JSONB, arrays, full-text)</td>
+<td>Zero setup, embedded</td>
+</tr>
+</tbody>
+</table>
+<p>90% of what you write is the same in all three.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>In the empty playground:
+1. Create <code>books</code> with id, title (required), author (required), price (decimal, must be ≥ 0), published_year, in_stock (default true).
+2. Insert 5 books in one statement.
+3. Raise the price of one author's books by 10%.
+4. Try inserting a book with a negative price and read the error.
+5. Add a <code>genre</code> column, fill it for two books, then delete books older than 1950.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Which type should store prices?</p><div class="opts">
+<button class="opt" type="button" data-i="0">FLOAT</button>
+<button class="opt" type="button" data-i="1">DECIMAL(10,2) / NUMERIC(10,2)</button>
+<button class="opt" type="button" data-i="2">VARCHAR</button>
+</div><p class="exp" hidden>Floating point can't store most decimals exactly; money needs exact decimals.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does user_id INTEGER REFERENCES users(id) guarantee?</p><div class="opts">
+<button class="opt" type="button" data-i="0">user_id is unique</button>
+<button class="opt" type="button" data-i="1">Every value must match an existing user's id</button>
+<button class="opt" type="button" data-i="2">user_id is auto-generated</button>
+</div><p class="exp" hidden>That's a foreign key.</p></div>
+<div class="q" data-correct="2"><p class="qt">What happens with UPDATE users SET role = 'admin'; (no WHERE)?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Nothing</button>
+<button class="opt" type="button" data-i="1">An error</button>
+<button class="opt" type="button" data-i="2">Every user becomes an admin</button>
+</div><p class="exp" hidden>Always write the WHERE first.</p></div>
+<div class="q" data-correct="1"><p class="qt">Two signups use the same email at the same moment. What stops the duplicate?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Zod validation</button>
+<button class="opt" type="button" data-i="1">A UNIQUE constraint on the email column</button>
+</div><p class="exp" hidden>Only the database can guarantee uniqueness under concurrency.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li><code>CREATE TABLE name (column TYPE constraints, ...)</code>. Use DECIMAL for money, TIMESTAMP for dates.</li>
+<li>Constraints (PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT, CHECK, REFERENCES) protect data even when code has bugs.</li>
+<li><code>INSERT INTO t (cols) VALUES (...)</code>, <code>UPDATE t SET ... WHERE ...</code>, <code>DELETE FROM t WHERE ...</code>.</li>
+<li>Never run UPDATE/DELETE without WHERE; test the WHERE with SELECT first.</li>
+<li><code>ALTER TABLE</code> changes structure; teams save those changes as migrations.</li>
+</ul>
+</div>

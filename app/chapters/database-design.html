@@ -1,0 +1,217 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>How to design tables for a new app, step by step</li>
+<li>Relationships: one-to-one, one-to-many, many-to-many</li>
+<li>Normalization in plain words (and when to break the rules)</li>
+<li>Indexes: what makes queries fast, and how to check with EXPLAIN</li>
+<li>Transactions and ACID: all-or-nothing changes</li>
+</ul>
+</div>
+<h2 id="database-design--designing-tables-a-recipe">Designing tables: a recipe</h2>
+<p>Let's design a <strong>Notes app</strong> where users write notes and tag them.</p>
+<ol>
+<li><strong>List the nouns</strong> in the app: user, note, tag.</li>
+<li><strong>Each noun becomes a table</strong>: <code>users</code>, <code>notes</code>, <code>tags</code>.</li>
+<li><strong>List each noun's facts</strong> (columns): a user has a name, email, password hash, role.</li>
+<li><strong>Pick a primary key</strong> for each: <code>id</code>.</li>
+<li><strong>Find the relationships</strong> and add foreign keys:
+   - one user <strong>has many</strong> notes → <code>notes.user_id</code>
+   - notes and tags are <strong>many-to-many</strong> → a <code>note_tags</code> join table</li>
+<li><strong>Add constraints</strong>: NOT NULL, UNIQUE email, CHECKs, ON DELETE rules.</li>
+<li><strong>Add indexes</strong> for the columns you search and join on.</li>
+</ol>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 275" width="680" height="275"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="20" y="40" width="170" height="140" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><rect x="20" y="40" width="170" height="30" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="105.0" y="59.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">users</text><text xml:space="preserve" x="30" y="87" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">PK id</text><text xml:space="preserve" x="30" y="107" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   name</text><text xml:space="preserve" x="30" y="127" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   email UNIQUE</text><text xml:space="preserve" x="30" y="147" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   password_hash</text><text xml:space="preserve" x="30" y="167" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   role</text><rect x="255" y="40" width="170" height="140" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><rect x="255" y="40" width="170" height="30" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="340.0" y="59.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0b4f66">notes</text><text xml:space="preserve" x="265" y="87" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">PK id</text><text xml:space="preserve" x="265" y="107" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">FK user_id</text><text xml:space="preserve" x="265" y="127" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   title</text><text xml:space="preserve" x="265" y="147" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   content</text><text xml:space="preserve" x="265" y="167" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   pinned</text><rect x="490" y="20" width="170" height="100" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><rect x="490" y="20" width="170" height="30" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="575.0" y="39.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#334155">note_tags</text><text xml:space="preserve" x="500" y="67" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">FK note_id</text><text xml:space="preserve" x="500" y="87" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">FK tag_id</text><text xml:space="preserve" x="500" y="107" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">PK (both)</text><rect x="490" y="165" width="170" height="80" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><rect x="490" y="165" width="170" height="30" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="575.0" y="184.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">tags</text><text xml:space="preserve" x="500" y="212" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">PK id</text><text xml:space="preserve" x="500" y="232" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.8" font-weight="400" fill="#1e293b">   name UNIQUE</text><path d="M190.0,89.0 L255.0,89.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="200" y="85" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#475569">1</text><text xml:space="preserve" x="243" y="85" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#475569">N</text><path d="M425.0,82.0 L490.0,70.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="438" y="80" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#475569">1</text><text xml:space="preserve" x="476" y="58" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#475569">N</text><path d="M575.0,165.0 L575.0,120.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><text xml:space="preserve" x="592" y="155" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#475569">1</text><text xml:space="preserve" x="592" y="136" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#475569">N</text><text xml:space="preserve" x="130" y="205" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">one user has many notes</text><text xml:space="preserve" x="340" y="262" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">notes ↔ tags is many-to-many, so it goes through the join table note_tags</text></svg></div><figcaption>An ER (entity-relationship) diagram of the Notes app. The 1 and N labels mark the "one" and "many" side of each link.</figcaption></figure>
+
+<h2 id="database-design--relationship-types">Relationship types</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One-to-one</strong></td>
+<td>user ↔ profile</td>
+<td><code>profiles.user_id</code> with <code>UNIQUE</code></td>
+</tr>
+<tr>
+<td><strong>One-to-many</strong></td>
+<td>user → notes</td>
+<td><code>notes.user_id</code> foreign key (on the "many" side)</td>
+</tr>
+<tr>
+<td><strong>Many-to-many</strong></td>
+<td>notes ↔ tags</td>
+<td>A join table <code>note_tags(note_id, tag_id)</code></td>
+</tr>
+</tbody>
+</table>
+<div class="box tip">
+<p class="box-t">The foreign key always goes on the &quot;many&quot; side</p>
+<p>One user has many notes, so each <strong>note</strong> stores its <code>user_id</code>. Never put a list of note ids in the user row.</p>
+</div>
+<h2 id="database-design--normalization-store-each-fact-once">Normalization: store each fact once</h2>
+<p><strong>Normalization</strong> is the set of rules for removing repeated data. In everyday words:</p>
+<ol>
+<li><strong>One value per cell.</strong> Not <code>tags = "work,urgent"</code>; use a join table. <em>(First Normal Form)</em></li>
+<li><strong>Every column describes the whole key.</strong> In <code>order_items(order_id, product_id, quantity, product_name)</code>, <code>product_name</code> only depends on <code>product_id</code>, so it belongs in <code>products</code>. <em>(Second Normal Form)</em></li>
+<li><strong>No column depends on another non-key column.</strong> If <code>users</code> has <code>city</code> and <code>city_pincode</code>, the pincode depends on the city, not the user; move cities to their own table if it matters. <em>(Third Normal Form)</em></li>
+</ol>
+<div class="box analogy">
+<p class="box-t">An address book</p>
+<p>If you wrote your friend's phone number in ten different places, changing it means finding all ten, and you'll miss one. Write it once, and point to it everywhere else. That's normalization.</p>
+</div>
+<h3 id="database-design--when-to-denormalize">When to denormalize</h3>
+<p>Sometimes you <strong>copy</strong> data on purpose:</p>
+<ul>
+<li><strong>Historical facts</strong>: store <code>unit_price</code> in <code>order_items</code>. If the product's price changes tomorrow, old orders must keep the price the customer actually paid.</li>
+<li><strong>Speed</strong>: a <code>notes_count</code> column on users avoids counting every time (but you must keep it in sync).</li>
+</ul>
+<h2 id="database-design--a-design-checklist">A design checklist</h2>
+<ul>
+<li>Every table has a primary key.</li>
+<li>Names are consistent: plural tables (<code>users</code>), <code>snake_case</code> columns, foreign keys as <code>thing_id</code>.</li>
+<li><code>created_at</code> (and often <code>updated_at</code>) on every table.</li>
+<li>Money as <code>DECIMAL</code>, never <code>FLOAT</code>. Dates as proper date types, not text.</li>
+<li>NOT NULL wherever a value is required; UNIQUE where duplicates are wrong.</li>
+<li>Decide <code>ON DELETE</code> for every foreign key (CASCADE, SET NULL or RESTRICT).</li>
+<li><strong>Never</strong> store plain passwords: store a bcrypt hash (station 25).</li>
+<li>Index the foreign keys and the columns you filter or sort on.</li>
+</ul>
+<h2 id="database-design--indexes-why-some-queries-are-fast">Indexes: why some queries are fast</h2>
+<p>Without an index, <code>SELECT * FROM users WHERE email = 'asha@example.com'</code> makes the database read <strong>every row</strong> (a "full table scan"). With a million users, that's slow.</p>
+<p>An <strong>index</strong> is a sorted lookup structure (usually a <strong>B-tree</strong>) that lets the database jump straight to matching rows.</p>
+<div class="box analogy">
+<p class="box-t">The index at the back of a book</p>
+<p>To find "middleware" in a 600-page book, you don't read every page: you check the index, which says "page 214". A database index does the same for a column.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_notes_user_id</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">notes</span><span class="p">(</span><span class="n">user_id</span><span class="p">);</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">UNIQUE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_users_email</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">users</span><span class="p">(</span><span class="n">email</span><span class="p">);</span><span class="w">           </span><span class="c1">-- also enforces uniqueness</span>
+
+<span class="c1">-- a composite index for "my notes, newest first"</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">idx_notes_user_created</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">notes</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Primary keys and UNIQUE columns are indexed automatically. MySQL also indexes foreign keys automatically; <strong>PostgreSQL doesn't</strong>, so add them yourself.</p>
+<h3 id="database-design--what-to-index">What to index</h3>
+<ul>
+<li>Foreign keys (<code>user_id</code>) used in JOINs.</li>
+<li>Columns in <code>WHERE</code> filters that narrow results a lot (<code>email</code>, <code>status</code>).</li>
+<li>Columns you <code>ORDER BY</code> with LIMIT (<code>created_at</code>).</li>
+</ul>
+<h3 id="database-design--the-cost">The cost</h3>
+<p>Indexes <strong>speed up reads</strong> but <strong>slow down writes</strong> (every INSERT/UPDATE updates the index too) and use disk space. Don't index everything, and don't index columns with only a few values (like a true/false flag) on their own.</p>
+<div class="box warn">
+<p class="box-t">Things that stop an index being used</p>
+<ul>
+<li><code>LIKE '%sql%'</code> (starts with a wildcard) can't use a normal index; <code>LIKE 'sql%'</code> can.</li>
+<li>Wrapping the column in a function: <code>WHERE LOWER(email) = ...</code> (unless you create an index on <code>LOWER(email)</code>).</li>
+<li>A composite index on <code>(user_id, created_at)</code> helps <code>WHERE user_id = 7</code>, but not <code>WHERE created_at &gt; ...</code> alone: the <strong>leftmost</strong> column must be used.</li>
+</ul>
+</div>
+<h3 id="database-design--explain-ask-the-database-how-it-will-run-a-query">EXPLAIN: ask the database how it will run a query</h3>
+<div class="hl"><pre><span></span><code><span class="k">EXPLAIN</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">user_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="c1">-- PostgreSQL: EXPLAIN ANALYZE ... actually runs it and shows real timings</span>
+</code></pre></div>
+
+<p>Look for <strong>"Seq Scan" / "type: ALL"</strong> (reading everything: bad for big tables) versus <strong>"Index Scan" / "type: ref"</strong> (using an index: good).</p>
+<h2 id="database-design--transactions-all-or-nothing">Transactions: all or nothing</h2>
+<p>Transferring ₹500 from Asha to Ravi takes two updates:</p>
+<div class="hl"><pre><span></span><code><span class="k">UPDATE</span><span class="w"> </span><span class="n">accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</code></pre></div>
+
+<p>If the server crashes between them, ₹500 vanishes. A <strong>transaction</strong> groups statements so they <strong>all</strong> succeed or <strong>none</strong> do:</p>
+<div class="hl"><pre><span></span><code><span class="k">BEGIN</span><span class="p">;</span><span class="w">                      </span><span class="c1">-- START TRANSACTION in MySQL also works</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">accounts</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="k">COMMIT</span><span class="p">;</span><span class="w">                     </span><span class="c1">-- make it permanent</span>
+<span class="c1">-- or ROLLBACK;  to undo everything since BEGIN</span>
+</code></pre></div>
+
+<p>Try it below: run the transfer, then try one that fails halfway and roll it back.</p>
+<div class="demo" data-demo="sql" data-arg="transactions"></div>
+
+<h3 id="database-design--acid-the-four-promises">ACID: the four promises</h3>
+<table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Promise</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong>tomicity</td>
+<td>All or nothing</td>
+<td>No half-finished transfers</td>
+</tr>
+<tr>
+<td><strong>C</strong>onsistency</td>
+<td>Rules always hold</td>
+<td>Constraints are never broken, even mid-way</td>
+</tr>
+<tr>
+<td><strong>I</strong>solation</td>
+<td>Transactions don't trip over each other</td>
+<td>Two transfers at once behave as if one ran after the other</td>
+</tr>
+<tr>
+<td><strong>D</strong>urability</td>
+<td>Committed means saved</td>
+<td>Survives a crash or power cut</td>
+</tr>
+</tbody>
+</table>
+<h3 id="database-design--concurrency-two-people-one-seat">Concurrency: two people, one seat</h3>
+<p>Two users booking the last seat at the same moment can both read "1 seat left". Fixes:</p>
+<div class="hl"><pre><span></span><code><span class="c1">-- 1. Let the update itself check (simplest and best)</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">seats_left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seats_left</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">seats_left</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="c1">-- then check "affected rows": 0 means sold out</span>
+
+<span class="c1">-- 2. Lock the row while you decide (inside a transaction)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">seats_left</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="k">FOR</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Design the tables for a <strong>library app</strong>: members, books, authors (a book can have several authors), and loans (a member borrows a book on a date and returns it later).
+1. Draw the relationships on paper.
+2. Write the <code>CREATE TABLE</code> statements with keys, constraints and ON DELETE rules.
+3. Decide which columns to index and why.
+4. Write a transaction that creates a loan <strong>and</strong> reduces <code>copies_available</code>, refusing if it's 0.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">One user has many orders. Where does the foreign key go?</p><div class="opts">
+<button class="opt" type="button" data-i="0">users.order_id</button>
+<button class="opt" type="button" data-i="1">orders.user_id</button>
+</div><p class="exp" hidden>The foreign key lives on the "many" side.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why store unit_price in order_items when products already has price?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's a mistake</button>
+<button class="opt" type="button" data-i="1">Prices change; an order must remember what the customer actually paid</button>
+</div><p class="exp" hidden>Deliberate denormalization for historical facts.</p></div>
+<div class="q" data-correct="1"><p class="qt">What's the downside of adding many indexes?</p><div class="opts">
+<button class="opt" type="button" data-i="0">None</button>
+<button class="opt" type="button" data-i="1">Writes get slower and they use space</button>
+</div><p class="exp" hidden>Index what you filter, join and sort on; not everything.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does a transaction guarantee?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Faster queries</button>
+<button class="opt" type="button" data-i="1">All its statements succeed together or none take effect</button>
+</div><p class="exp" hidden>That's atomicity: COMMIT or ROLLBACK.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Design: nouns → tables, facts → columns, ids, relationships, constraints, indexes.</li>
+<li>One-to-many: foreign key on the many side. Many-to-many: a join table.</li>
+<li>Normalize (store each fact once); denormalize only on purpose (historical prices, counters).</li>
+<li>Indexes make reads fast and writes slower; index foreign keys and filter/sort columns; check with EXPLAIN.</li>
+<li>Transactions (BEGIN … COMMIT/ROLLBACK) are all-or-nothing; ACID = Atomic, Consistent, Isolated, Durable.</li>
+</ul>
+</div>

@@ -1,0 +1,242 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>How to install Node.js and check it works</li>
+<li>The terminal: what it is, and the 12 commands you'll actually use</li>
+<li>VS Code basics and the extensions worth installing</li>
+<li>How to run your very first JavaScript file</li>
+</ul>
+</div>
+<h2 id="your-developer-setup--installing-node-js">Installing Node.js</h2>
+<ol>
+<li>Go to <strong>nodejs.org</strong> and download the <strong>LTS</strong> version ("Long Term Support": the stable one).</li>
+<li>Run the installer and accept the defaults.</li>
+<li>Open a terminal (see below) and type:</li>
+</ol>
+<div class="hl"><pre><span></span><code>node<span class="w"> </span>-v<span class="w">      </span><span class="c1"># prints the Node version, e.g. v24.x.x</span>
+npm<span class="w"> </span>-v<span class="w">       </span><span class="c1"># prints the npm version (npm comes with Node)</span>
+</code></pre></div>
+
+<p>If you see version numbers, you're ready. If you see "command not found", close and reopen the terminal (or restart your computer) so it notices the new install.</p>
+<h2 id="your-developer-setup--the-terminal-talking-to-your-computer-in-words">The terminal: talking to your computer in words</h2>
+<p>The <strong>terminal</strong> (also called the command line, console or shell) is a window where you type commands instead of clicking.</p>
+<div class="box analogy">
+<p class="box-t">Think of texting your computer</p>
+<p>Instead of opening folders by double-clicking, you send short text messages: "go into this folder", "show me what's here", "run this file". It feels strange for a week, then it's faster than the mouse.</p>
+</div>
+<p>How to open it:</p>
+<ul>
+<li><strong>Windows:</strong> press the Windows key, type <strong>PowerShell</strong> (or <strong>Terminal</strong>) and press Enter. Or, in VS Code: <strong>View → Terminal</strong>.</li>
+<li><strong>Mac:</strong> press Cmd + Space, type <strong>Terminal</strong>, press Enter.</li>
+<li><strong>Linux:</strong> Ctrl + Alt + T.</li>
+</ul>
+<h3 id="your-developer-setup--the-commands-you-ll-actually-use">The commands you'll actually use</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pwd</code></td>
+<td>Show which folder you're in ("print working directory")</td>
+<td><code>pwd</code></td>
+</tr>
+<tr>
+<td><code>ls</code> (Mac/Linux, PowerShell) / <code>dir</code> (Windows cmd)</td>
+<td>List what's in this folder</td>
+<td><code>ls</code></td>
+</tr>
+<tr>
+<td><code>cd folder</code></td>
+<td>Go into a folder</td>
+<td><code>cd projects</code></td>
+</tr>
+<tr>
+<td><code>cd ..</code></td>
+<td>Go up one folder</td>
+<td><code>cd ..</code></td>
+</tr>
+<tr>
+<td><code>mkdir name</code></td>
+<td>Make a new folder</td>
+<td><code>mkdir notes-api</code></td>
+</tr>
+<tr>
+<td><code>code .</code></td>
+<td>Open the current folder in VS Code</td>
+<td><code>code .</code></td>
+</tr>
+<tr>
+<td><code>node file.js</code></td>
+<td>Run a JavaScript file</td>
+<td><code>node app.js</code></td>
+</tr>
+<tr>
+<td><code>npm init -y</code></td>
+<td>Start a new Node project</td>
+<td><code>npm init -y</code></td>
+</tr>
+<tr>
+<td><code>npm install pkg</code></td>
+<td>Download a package</td>
+<td><code>npm install express</code></td>
+</tr>
+<tr>
+<td><code>npm run name</code></td>
+<td>Run a script from package.json</td>
+<td><code>npm run dev</code></td>
+</tr>
+<tr>
+<td><strong>Ctrl + C</strong></td>
+<td><strong>Stop</strong> whatever is running (like your server)</td>
+<td></td>
+</tr>
+<tr>
+<td>↑ arrow</td>
+<td>Bring back the last command</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div class="box tip">
+<p class="box-t">Tab saves you typing</p>
+<p>Type the first few letters of a folder or file name and press <strong>Tab</strong>. The terminal completes it for you. It also prevents typos.</p>
+</div>
+<h3 id="your-developer-setup--paths-where-things-are">Paths: where things are</h3>
+<p>A <strong>path</strong> is the address of a file or folder:</p>
+<ul>
+<li><strong>Absolute path</strong>: the full address from the top, e.g. <code>C:\Users\Asha\projects\notes-api</code> (Windows) or <code>/Users/asha/projects/notes-api</code> (Mac).</li>
+<li><strong>Relative path</strong>: from where you are now. <code>./src/app.js</code> means "the <code>src</code> folder in this folder"; <code>../</code> means "one folder up".</li>
+</ul>
+<h2 id="your-developer-setup--vs-code">VS Code</h2>
+<p>VS Code is a free code editor. Open a whole project folder with <strong>File → Open Folder</strong> (or <code>code .</code> in the terminal).</p>
+<p>Useful shortcuts:</p>
+<table>
+<thead>
+<tr>
+<th>Shortcut (Windows / Mac)</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl + <code>/ Cmd +</code></td>
+<td>Open the built-in terminal</td>
+</tr>
+<tr>
+<td>Ctrl + P / Cmd + P</td>
+<td>Quickly open any file by name</td>
+</tr>
+<tr>
+<td>Ctrl + S / Cmd + S</td>
+<td>Save (turn on <strong>File → Auto Save</strong> to never forget)</td>
+</tr>
+<tr>
+<td>Ctrl + / / Cmd + /</td>
+<td>Comment or uncomment a line</td>
+</tr>
+<tr>
+<td>Alt + ↑ / ↓</td>
+<td>Move a line up or down</td>
+</tr>
+<tr>
+<td>Shift + Alt + F</td>
+<td>Format the file</td>
+</tr>
+</tbody>
+</table>
+<p>Extensions worth installing (Extensions panel, the four squares icon on the left):</p>
+<ul>
+<li><strong>Prettier</strong>: formats your code automatically. Turn on <strong>Format On Save</strong> in settings.</li>
+<li><strong>ESLint</strong>: warns about mistakes as you type.</li>
+<li><strong>Thunder Client</strong> or <strong>REST Client</strong>: send requests to your API without leaving VS Code.</li>
+<li><strong>SQLTools</strong> (+ the driver for MySQL or PostgreSQL), or use MySQL Workbench / pgAdmin.</li>
+<li><strong>Error Lens</strong>: shows errors right on the line.</li>
+</ul>
+<h2 id="your-developer-setup--your-first-program">Your first program</h2>
+<ol>
+<li>Create a folder and open it in VS Code:</li>
+</ol>
+<div class="hl"><pre><span></span><code>mkdir<span class="w"> </span>hello-node
+<span class="nb">cd</span><span class="w"> </span>hello-node
+code<span class="w"> </span>.
+</code></pre></div>
+
+<ol start="2">
+<li>Create a file called <code>hello.js</code> with this inside:</li>
+</ol>
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Hello from Node!"</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"2 + 3 ="</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">3</span><span class="p">);</span>
+</code></pre></div>
+
+<ol start="3">
+<li>In the VS Code terminal, run it:</li>
+</ol>
+<div class="hl"><pre><span></span><code>node<span class="w"> </span>hello.js
+</code></pre></div>
+
+<p>You should see:</p>
+<div class="hl"><pre><span></span><code>Hello from Node!
+2 + 3 = 5
+</code></pre></div>
+
+<p><code>console.log(...)</code> prints whatever you give it to the terminal. It's your best friend for checking what your code is doing.</p>
+<div class="box key">
+<p class="box-t">You just ran JavaScript outside a browser</p>
+<p>Normally JavaScript only runs inside web pages. <strong>Node.js</strong> lets it run anywhere: on your laptop, or on a server answering thousands of requests. That's what this whole guide builds on.</p>
+</div>
+<h2 id="your-developer-setup--the-repl-a-javascript-calculator">The REPL: a JavaScript calculator</h2>
+<p>Type just <code>node</code> (with no file) and press Enter. You get a <code>&gt;</code> prompt where you can try JavaScript one line at a time:</p>
+<div class="hl"><pre><span></span><code>&gt; 10 * 12
+120
+&gt; "hello".toUpperCase()
+'HELLO'
+&gt; .exit
+</code></pre></div>
+
+<p>Great for quick experiments. Exit with <code>.exit</code> or Ctrl + C twice.</p>
+<h2 id="your-developer-setup--installing-a-database-when-you-reach-the-sql-line">Installing a database (when you reach the SQL line)</h2>
+<ul>
+<li><strong>MySQL</strong>: install <strong>MySQL Community Server</strong> and <strong>MySQL Workbench</strong>. During setup, choose a root password and <strong>write it down</strong>.</li>
+<li><strong>PostgreSQL</strong>: install <strong>PostgreSQL</strong> (it includes <strong>pgAdmin</strong>). Also choose and remember a password.</li>
+<li><strong>No install at all?</strong> Use a free cloud database (Neon or Supabase for PostgreSQL, Aiven for MySQL), or practise in the in-browser SQL playground in this guide.</li>
+</ul>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Install Node and check <code>node -v</code>.</li>
+<li>In the terminal, create a folder <code>practice</code>, go into it, and open it in VS Code, using only commands.</li>
+<li>Create <code>me.js</code> that prints your name, your age in days (<code>age * 365</code>), and today's date (<code>new Date().toDateString()</code>). Run it.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Which command shows the folder you're currently in?</p><div class="opts">
+<button class="opt" type="button" data-i="0">ls</button>
+<button class="opt" type="button" data-i="1">pwd</button>
+<button class="opt" type="button" data-i="2">cd</button>
+</div><p class="exp" hidden>pwd = "print working directory". ls lists what's inside it.</p></div>
+<div class="q" data-correct="1"><p class="qt">Your server is running in the terminal. How do you stop it?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Close VS Code</button>
+<button class="opt" type="button" data-i="1">Press Ctrl + C in that terminal</button>
+<button class="opt" type="button" data-i="2">Type stop</button>
+</div><p class="exp" hidden>Ctrl + C stops the running program.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does <code>node hello.js</code> do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Opens hello.js in the editor</button>
+<button class="opt" type="button" data-i="1">Runs the JavaScript in hello.js with Node</button>
+<button class="opt" type="button" data-i="2">Installs hello.js</button>
+</div><p class="exp" hidden><code>node &lt;file&gt;</code> runs a JavaScript file.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Install the Node <strong>LTS</strong> version; check with <code>node -v</code> and <code>npm -v</code>.</li>
+<li>Terminal essentials: <code>pwd</code>, <code>ls</code>, <code>cd</code>, <code>cd ..</code>, <code>mkdir</code>, <code>code .</code>, <code>node file.js</code>, <strong>Ctrl + C</strong>.</li>
+<li>VS Code + Prettier + ESLint + an API tester is a great starting kit.</li>
+<li><code>console.log()</code> prints to the terminal; <code>node</code> alone opens a quick playground.</li>
+</ul>
+</div>

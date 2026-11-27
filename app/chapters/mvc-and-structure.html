@@ -1,0 +1,281 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>What MVC means (Model, View, Controller), and why it keeps code tidy</li>
+<li>A folder structure that scales, and what goes in each folder</li>
+<li>Why professional apps split <code>app.js</code> from <code>server.js</code></li>
+<li>Server-side rendering with EJS views</li>
+</ul>
+</div>
+<h2 id="mvc-and-structure--the-problem-with-one-big-file">The problem with one big file</h2>
+<p>Your API works, but <code>server.js</code> is now 600 lines: routes, SQL, validation, email sending, all mixed together. Finding anything is painful, and changing one thing breaks another.</p>
+<h2 id="mvc-and-structure--mvc-three-jobs-three-places">MVC: three jobs, three places</h2>
+<p><strong>MVC</strong> splits an app into three responsibilities:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Job</th>
+<th>In an Express API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model</strong></td>
+<td>Data and the rules for storing it</td>
+<td>Functions that run SQL (or ORM calls)</td>
+</tr>
+<tr>
+<td><strong>View</strong></td>
+<td>What the user sees</td>
+<td>JSON for an API, or HTML templates (EJS)</td>
+</tr>
+<tr>
+<td><strong>Controller</strong></td>
+<td>Takes the request, asks the model, chooses the response</td>
+<td>Your route handler functions</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Routes</strong> connect URLs to controllers.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="10" y="95" width="105" height="64" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="62.5" y="124.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0b4f66">Client</text><text x="62.5" y="140.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#0b4f66" opacity="0.85">GET /api/notes</text><rect x="140" y="95" width="105" height="64" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="192.5" y="124.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#334155">Route</text><text x="192.5" y="140.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#334155" opacity="0.85">note.routes.js</text><rect x="270" y="95" width="125" height="64" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="332.5" y="124.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#7c2d12">Controller</text><text x="332.5" y="140.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#7c2d12" opacity="0.85">note.controller.js</text><rect x="450" y="95" width="110" height="64" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="505.0" y="124.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4c1d95">Model</text><text x="505.0" y="140.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="9.2" font-weight="400" fill="#4c1d95" opacity="0.85">note.model.js</text><rect x="600" y="95" width="70" height="64" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="635.0" y="131.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#065f46">DB</text><rect x="270" y="195" width="125" height="52" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="332.5" y="218.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#065f46">View</text><text x="332.5" y="234.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#065f46" opacity="0.85">JSON or EJS page</text><path d="M115.0,127.0 L140.0,127.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M245.0,127.0 L270.0,127.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><path d="M395.0,114.2 L450.0,114.2" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><rect x="408.4" y="105.7" width="28.3" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="422.5" y="117.7" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">ask</text><path d="M450.0,143.0 L395.0,143.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="405.3" y="134.5" width="34.4" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="422.5" y="146.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">data</text><path d="M560.0,127.0 L600.0,127.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="565.9" y="118.5" width="28.3" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="580.0" y="130.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#10b981">SQL</text><path d="M332.5,159.0 L332.5,195.0" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a0)"/><rect x="306.1" y="168.5" width="52.7" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="332.5" y="180.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#475569">chooses</text><path d="M270.0,221.0 L62.0,221.0 L62.5,159.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="136.6" y="212.5" width="58.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="166.0" y="224.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#f97316">response</text><text xml:space="preserve" x="192" y="80" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">which URL?</text><text xml:space="preserve" x="332" y="80" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">what to do?</text><text xml:space="preserve" x="505" y="80" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">how to store?</text><text xml:space="preserve" x="340" y="30" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="400" fill="#64748b" font-style="italic">Each part has one job</text></svg></div><figcaption>A request goes route → controller → model → database, and the controller sends back a view (JSON or HTML).</figcaption></figure>
+
+<div class="box analogy">
+<p class="box-t">Think of a restaurant again</p>
+<ul>
+<li>The <strong>route</strong> is the host who seats you at the right table.</li>
+<li>The <strong>controller</strong> is the waiter: takes your order, talks to the kitchen, brings your food. Doesn't cook.</li>
+<li>The <strong>model</strong> is the kitchen: knows the recipes and the store room (the database). Doesn't talk to customers.</li>
+<li>The <strong>view</strong> is the plating: how the food (data) is presented, as JSON or a web page.</li>
+</ul>
+<p>When everyone sticks to their job, the restaurant can grow without chaos.</p>
+</div>
+<h2 id="mvc-and-structure--a-structure-that-scales">A structure that scales</h2>
+<div class="hl"><pre><span></span><code>notes-api/
+├── src/
+│   ├── config/
+│   │   ├── env.js             ← reads and checks environment variables
+│   │   └── db.js              ← database connection pool
+│   ├── routes/
+│   │   ├── index.js           ← mounts all routers under /api
+│   │   ├── auth.routes.js
+│   │   └── note.routes.js
+│   ├── controllers/
+│   │   ├── auth.controller.js
+│   │   └── note.controller.js
+│   ├── models/                ← SQL lives here, and only here
+│   │   ├── user.model.js
+│   │   └── note.model.js
+│   ├── services/              ← optional: business logic shared by controllers (emails, payments)
+│   ├── middleware/
+│   │   ├── requireAuth.js
+│   │   ├── validate.js
+│   │   ├── notFound.js
+│   │   └── errorHandler.js
+│   ├── validators/            ← Zod schemas
+│   ├── utils/                 ← AppError, small helpers
+│   ├── app.js                 ← builds the Express app (no listen!)
+│   └── server.js              ← starts the app (listen, connect, shutdown)
+├── tests/
+├── .env  /  .env.example
+├── package.json
+└── README.md
+</code></pre></div>
+
+<h2 id="mvc-and-structure--mvc-in-code">MVC in code</h2>
+<h3 id="mvc-and-structure--model-only-data-access">Model: only data access</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// src/models/note.model.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../config/db"</span><span class="p">);</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">findAllByUser</span><span class="p">(</span><span class="nx">userId</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="p">,</span><span class="w"> </span><span class="nx">offset</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">rows</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span>
+<span class="w">    </span><span class="sb">`SELECT id, title, body, pinned, created_at</span>
+<span class="sb">       FROM notes</span>
+<span class="sb">      WHERE user_id = ? AND (? IS NULL OR title LIKE CONCAT('%', ?, '%'))</span>
+<span class="sb">      ORDER BY pinned DESC, created_at DESC</span>
+<span class="sb">      LIMIT ? OFFSET ?`</span><span class="p">,</span>
+<span class="w">    </span><span class="p">[</span><span class="nx">userId</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">q</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="p">,</span><span class="w"> </span><span class="nx">offset</span><span class="p">]</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">rows</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">create</span><span class="p">(</span><span class="nx">userId</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">result</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span>
+<span class="w">    </span><span class="s2">"INSERT INTO notes (user_id, title, body, pinned) VALUES (?, ?, ?, ?)"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">[</span><span class="nx">userId</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="p">]</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">findById</span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">insertId</span><span class="p">,</span><span class="w"> </span><span class="nx">userId</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">findAllByUser</span><span class="p">,</span><span class="w"> </span><span class="nx">create</span><span class="w"> </span><span class="cm">/* , findById, update, remove */</span><span class="w"> </span><span class="p">};</span>
+</code></pre></div>
+
+<p>(You'll learn the SQL itself on the SQL line, and <code>db.query</code> in "Node meets SQL".)</p>
+<h3 id="mvc-and-structure--controller-request-in-response-out">Controller: request in, response out</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// src/controllers/note.controller.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">Note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../models/note.model"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">AppError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../utils/AppError"</span><span class="p">);</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">listNotes</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="nx">page</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findAllByUser</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">q</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="p">,</span><span class="w"> </span><span class="nx">offset</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">page</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">notes</span><span class="p">,</span><span class="w"> </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">page</span><span class="p">,</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">createNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">body</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getNote</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">note</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Note not found"</span><span class="p">,</span><span class="w"> </span><span class="mf">404</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">listNotes</span><span class="p">,</span><span class="w"> </span><span class="nx">createNote</span><span class="p">,</span><span class="w"> </span><span class="nx">getNote</span><span class="w"> </span><span class="p">};</span>
+</code></pre></div>
+
+<h3 id="mvc-and-structure--routes-urls-middleware-controllers">Routes: URLs → middleware → controllers</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// src/routes/note.routes.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">).</span><span class="nx">Router</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">requireAuth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../middleware/requireAuth"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">validate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../middleware/validate"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../validators/note.schemas"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../controllers/note.controller"</span><span class="p">);</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">requireAuth</span><span class="p">);</span><span class="w">                                   </span><span class="c1">// every notes route needs login</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">s</span><span class="p">.</span><span class="nx">listQuerySchema</span><span class="p">,</span><span class="w"> </span><span class="s2">"query"</span><span class="p">),</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">listNotes</span><span class="p">);</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">s</span><span class="p">.</span><span class="nx">createNoteSchema</span><span class="p">),</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">createNote</span><span class="p">);</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/:id"</span><span class="p">,</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">s</span><span class="p">.</span><span class="nx">idParamSchema</span><span class="p">,</span><span class="w"> </span><span class="s2">"params"</span><span class="p">),</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">getNote</span><span class="p">);</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">router</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// src/routes/index.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">).</span><span class="nx">Router</span><span class="p">();</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/auth"</span><span class="p">,</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./auth.routes"</span><span class="p">));</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./note.routes"</span><span class="p">));</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">router</span><span class="p">;</span>
+</code></pre></div>
+
+<h2 id="mvc-and-structure--splitting-app-js-and-server-js">Splitting app.js and server.js</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// src/app.js — builds the app, but doesn't start it</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">helmet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"helmet"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">cors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"cors"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./routes"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">notFound</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./middleware/notFound"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">errorHandler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./middleware/errorHandler"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">helmet</span><span class="p">());</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">cors</span><span class="p">({</span><span class="w"> </span><span class="nx">origin</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">CLIENT_URL</span><span class="p">,</span><span class="w"> </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s2">"100kb"</span><span class="w"> </span><span class="p">}));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/health"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="w"> </span><span class="p">}));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s2">"/api"</span><span class="p">,</span><span class="w"> </span><span class="nx">routes</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">notFound</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">errorHandler</span><span class="p">);</span>
+
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// src/server.js — starts it</span>
+<span class="nx">require</span><span class="p">(</span><span class="s2">"dotenv"</span><span class="p">).</span><span class="nx">config</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"./app"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`API on http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+
+<div class="box key">
+<p class="box-t">Why split them?</p>
+<p>Tests can <code>require("./app")</code> and send fake requests <strong>without</strong> opening a real port (station 28). And <code>server.js</code> becomes the one place for startup and shutdown logic.</p>
+</div>
+<h2 id="mvc-and-structure--the-v-for-websites-ejs-views">The "V" for websites: EJS views</h2>
+<p>APIs send JSON, but Express can also build <strong>HTML pages</strong> on the server: <strong>server-side rendering</strong>. EJS is a simple template language: HTML with <code>&lt;% %&gt;</code> tags.</p>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>ejs
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">"view engine"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ejs"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">"views"</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">__dirname</span><span class="p">,</span><span class="w"> </span><span class="s2">"views"</span><span class="p">));</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/notes"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findAllByUser</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="mf">50</span><span class="p">,</span><span class="w"> </span><span class="nx">offset</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">render</span><span class="p">(</span><span class="s2">"notes"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"My notes"</span><span class="p">,</span><span class="w"> </span><span class="nx">notes</span><span class="w"> </span><span class="p">});</span><span class="w">     </span><span class="c1">// renders views/notes.ejs</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="cm">&lt;!-- views/notes.ejs --&gt;</span>
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="err">&lt;</span>%= title %&gt;<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="err">&lt;</span>% if (notes.length === 0) { %&gt;
+  <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>No notes yet.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="err">&lt;</span>% } else { %&gt;
+  <span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="err">&lt;</span>% notes.forEach(note =&gt; { %&gt;
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">strong</span><span class="p">&gt;</span><span class="err">&lt;</span>%= note.title %&gt;<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span> — <span class="err">&lt;</span>%= note.body %&gt;<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+    <span class="err">&lt;</span>% }) %&gt;
+  <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="err">&lt;</span>% } %&gt;
+</code></pre></div>
+
+<ul>
+<li><code>&lt;%= value %&gt;</code> prints a value <strong>safely</strong> (escapes HTML, preventing XSS).</li>
+<li><code>&lt;%- value %&gt;</code> prints raw HTML: only for trusted content.</li>
+<li><code>&lt;% code %&gt;</code> runs JavaScript without printing.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Server-rendered pages (EJS)</th>
+<th>JSON API + separate frontend (React)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple sites, admin panels, emails</td>
+<td>Interactive apps, mobile apps sharing one backend</td>
+</tr>
+<tr>
+<td>One project, fast first load, great SEO</td>
+<td>Frontend and backend develop and deploy separately</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mvc-and-structure--rules-of-thumb">Rules of thumb</h2>
+<ul>
+<li><strong>SQL only in models.</strong> Controllers never contain SQL.</li>
+<li><strong><code>req</code>/<code>res</code> only in controllers and middleware.</strong> Models and services know nothing about HTTP, so you can reuse them in scripts and tests.</li>
+<li><strong>Thin controllers</strong>: if a controller grows past ~20 lines, move logic into a service.</li>
+<li><strong>One feature, one set of files</strong>: <code>note.routes.js</code>, <code>note.controller.js</code>, <code>note.model.js</code>, <code>note.schemas.js</code>.</li>
+</ul>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Restructure your books API into the folder layout above: <code>app.js</code>/<code>server.js</code>, <code>routes</code>, <code>controllers</code>, <code>models</code> (still in memory for now), <code>validators</code>, <code>middleware</code>. The behaviour should be exactly the same. Then add an EJS page at <code>/books</code> that lists them.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="2"><p class="qt">In MVC, where does SQL belong?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Controllers</button>
+<button class="opt" type="button" data-i="1">Routes</button>
+<button class="opt" type="button" data-i="2">Models</button>
+</div><p class="exp" hidden>Models own data access; controllers coordinate.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why export the app from app.js and call listen() in server.js?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's faster</button>
+<button class="opt" type="button" data-i="1">Tests can import the app without starting a real server, and startup logic lives in one place</button>
+</div><p class="exp" hidden>This split is standard in professional Express projects.</p></div>
+<div class="q" data-correct="1"><p class="qt">In EJS, which tag safely prints user content?</p><div class="opts">
+<button class="opt" type="button" data-i="0">&lt;%- %&gt;</button>
+<button class="opt" type="button" data-i="1">&lt;%= %&gt;</button>
+<button class="opt" type="button" data-i="2">&lt;% %&gt;</button>
+</div><p class="exp" hidden>&lt;%= escapes HTML, which prevents cross-site scripting.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>MVC: Model (data + SQL), View (JSON or HTML), Controller (request → model → response). Routes map URLs to controllers.</li>
+<li>Folders: config, routes, controllers, models, services, middleware, validators, utils.</li>
+<li><code>app.js</code> builds the app; <code>server.js</code> starts it.</li>
+<li>SQL only in models; <code>req</code>/<code>res</code> only in controllers and middleware.</li>
+<li>EJS renders HTML on the server; <code>&lt;%= %&gt;</code> escapes output safely.</li>
+</ul>
+</div>

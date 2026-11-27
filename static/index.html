@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{SHORT_NAME}}">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="code.css">
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false" hidden>Chapters</button>
+  <a class="brand" href="#" id="brand"><svg class="mark" viewBox="60 150 400 210" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="44"><path d="M76 336 H176" stroke="#e6261f"/><path d="M176 336 L256 256" stroke="#0a5cff"/><path d="M256 256 L336 176" stroke="#ffb400"/><path d="M336 176 H436" stroke="#00a05a"/></g><g fill="#fff" stroke="currentColor" stroke-width="12"><circle cx="176" cy="336" r="34"/><circle cx="256" cy="256" r="34"/><circle cx="336" cy="176" r="34"/></g></svg><span>{{TITLE}}</span></a>
+  <button class="install" id="installBtn" type="button" hidden>Install app</button>
+  <div class="search">
+    <label for="q" class="sr" style="position:absolute;left:-9999px">Search the guide</label>
+    <input id="q" type="search" placeholder="{{SEARCH_PLACEHOLDER}}" autocomplete="off">
+    <div class="results" id="results" hidden></div>
+  </div>
+</header>
+<main id="app"><p class="loading band">Loading the map…</p></main>
+<script src="demos.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

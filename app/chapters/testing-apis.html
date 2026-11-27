@@ -1,0 +1,274 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Why tests save you time (and your job interviews)</li>
+<li>Unit tests vs integration tests, and what to test</li>
+<li>Jest (or Vitest) basics: describe, test, expect</li>
+<li>Testing real HTTP requests with supertest, without starting a server</li>
+<li>Test databases, mocking, coverage and running tests on GitHub</li>
+</ul>
+</div>
+<h2 id="testing-apis--why-test">Why test?</h2>
+<p>Every time you change code, something else might break. Clicking through Postman after every change is slow and you'll forget a case. <strong>Automated tests</strong> check everything in seconds, every time.</p>
+<div class="box analogy">
+<p class="box-t">A pre-flight checklist</p>
+<p>Pilots don't trust their memory: they run the same checklist before every flight. Tests are your checklist. Run them before every commit and every deploy.</p>
+</div>
+<h2 id="testing-apis--kinds-of-tests">Kinds of tests</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tests</th>
+<th>Example</th>
+<th>Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unit</strong></td>
+<td>One function on its own</td>
+<td><code>slugify("Hello World")</code> returns <code>"hello-world"</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td><strong>Integration</strong></td>
+<td>Several parts together, through HTTP</td>
+<td><code>POST /api/notes</code> with a token creates a row and returns 201</td>
+<td>Fast</td>
+</tr>
+<tr>
+<td><strong>End-to-end</strong></td>
+<td>The whole app through a real browser</td>
+<td>Playwright logs in and creates a note</td>
+<td>Slow</td>
+</tr>
+</tbody>
+</table>
+<p>For APIs, <strong>integration tests with supertest</strong> give the most confidence per minute spent.</p>
+<h2 id="testing-apis--setup">Setup</h2>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>--save-dev<span class="w"> </span>jest<span class="w"> </span>supertest
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// package.json</span>
+<span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"test"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jest"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"test:watch"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jest --watch"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"test:coverage"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jest --coverage"</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>(<strong>Vitest</strong> is a popular, faster alternative with the same <code>describe/test/expect</code> API: <code>npm i -D vitest</code> and run <code>npx vitest</code>.)</p>
+<h2 id="testing-apis--your-first-unit-test">Your first unit test</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// src/utils/slugify.js</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">slugify</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">text</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">trim</span><span class="p">().</span><span class="nx">replace</span><span class="p">(</span><span class="sr">/[^a-z0-9]+/g</span><span class="p">,</span><span class="w"> </span><span class="s2">"-"</span><span class="p">).</span><span class="nx">replace</span><span class="p">(</span><span class="sr">/^-|-$/g</span><span class="p">,</span><span class="w"> </span><span class="s2">""</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// tests/slugify.test.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">slugify</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../src/utils/slugify"</span><span class="p">);</span>
+
+<span class="nx">describe</span><span class="p">(</span><span class="s2">"slugify"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"lowercases and joins words with hyphens"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">slugify</span><span class="p">(</span><span class="s2">"Hello World"</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s2">"hello-world"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"removes symbols and extra hyphens"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">slugify</span><span class="p">(</span><span class="s2">"  Node &amp; Express!! "</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s2">"node-express"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"returns an empty string for only symbols"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">slugify</span><span class="p">(</span><span class="s2">"!!!"</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span><span class="nb">test</span>
+</code></pre></div>
+
+<h3 id="testing-apis--common-matchers">Common matchers</h3>
+<div class="hl"><pre><span></span><code><span class="nx">expect</span><span class="p">(</span><span class="nx">value</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">3</span><span class="p">);</span><span class="w">                      </span><span class="c1">// exact (===)</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">obj</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"A"</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="c1">// same contents</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">obj</span><span class="p">).</span><span class="nx">toMatchObject</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"A"</span><span class="w"> </span><span class="p">});</span><span class="w">  </span><span class="c1">// has at least these fields</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">list</span><span class="p">).</span><span class="nx">toHaveLength</span><span class="p">(</span><span class="mf">2</span><span class="p">);</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">list</span><span class="p">).</span><span class="nx">toContainEqual</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">text</span><span class="p">).</span><span class="nx">toMatch</span><span class="p">(</span><span class="sr">/error/i</span><span class="p">);</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">fn</span><span class="p">).</span><span class="nx">toThrow</span><span class="p">(</span><span class="s2">"message"</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">promise</span><span class="p">).</span><span class="nx">rejects</span><span class="p">.</span><span class="nx">toThrow</span><span class="p">();</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">value</span><span class="p">).</span><span class="nx">toBeDefined</span><span class="p">();</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">value</span><span class="p">).</span><span class="nx">toBeNull</span><span class="p">();</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">n</span><span class="p">).</span><span class="nx">toBeGreaterThan</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="testing-apis--integration-tests-with-supertest">Integration tests with supertest</h2>
+<p>This is why station 16 split <code>app.js</code> (builds the app) from <code>server.js</code> (listens): supertest takes the app and sends requests <strong>directly</strong>, with no real port.</p>
+<div class="hl"><pre><span></span><code><span class="c1">// tests/notes.test.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"supertest"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../src/app"</span><span class="p">);</span>
+
+<span class="nx">describe</span><span class="p">(</span><span class="s2">"GET /api/health"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"returns ok"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">).</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/health"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">200</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">body</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="nx">expect</span><span class="p">.</span><span class="nx">objectContaining</span><span class="p">({</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"ok"</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">describe</span><span class="p">(</span><span class="s2">"Notes API"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">token</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">beforeAll</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">).</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/auth/register"</span><span class="p">).</span><span class="nx">send</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Test"</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"t@test.com"</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="o">:</span><span class="w"> </span><span class="s2">"password123"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">).</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/auth/login"</span><span class="p">).</span><span class="nx">send</span><span class="p">({</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"t@test.com"</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="o">:</span><span class="w"> </span><span class="s2">"password123"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">token</span><span class="p">;</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"rejects requests without a token"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">).</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">401</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"creates a note"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">"Authorization"</span><span class="p">,</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">send</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"First note"</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="s2">"hello"</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">201</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">body</span><span class="p">).</span><span class="nx">toMatchObject</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"First note"</span><span class="p">,</span><span class="w"> </span><span class="nx">pinned</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">id</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="nx">expect</span><span class="p">.</span><span class="nx">any</span><span class="p">(</span><span class="nb">Number</span><span class="p">));</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"validates the title"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">"Authorization"</span><span class="p">,</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">send</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">""</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">400</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">details</span><span class="p">).</span><span class="nx">toHaveProperty</span><span class="p">(</span><span class="s2">"title"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">test</span><span class="p">(</span><span class="s2">"returns 404 for a note that doesn't exist"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">).</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes/999999"</span><span class="p">).</span><span class="nx">set</span><span class="p">(</span><span class="s2">"Authorization"</span><span class="p">,</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">404</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h3 id="testing-apis--what-to-test-for-each-endpoint">What to test for each endpoint</h3>
+<ul>
+<li>✅ The <strong>happy path</strong> (correct input → correct status and body).</li>
+<li>❌ <strong>Validation</strong>: missing, wrong type, too long.</li>
+<li>🔒 <strong>Auth</strong>: no token → 401; wrong role → 403; someone else's resource → 404/403.</li>
+<li>🔍 <strong>Not found</strong> → 404.</li>
+<li>⚠️ <strong>Conflicts</strong>: duplicate email → 409.</li>
+</ul>
+<h2 id="testing-apis--a-test-database">A test database</h2>
+<p>Tests must <strong>never</strong> touch your real data. Use a separate database:</p>
+<div class="hl"><pre><span></span><code># .env.test
+NODE_ENV=test
+DATABASE_URL=postgres://postgres:secret@localhost:5432/notes_test
+JWT_SECRET=test-secret-that-is-at-least-32-characters-long
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// jest.config.js</span>
+<span class="nx">module</span><span class="p">.</span><span class="nx">exports</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">testEnvironment</span><span class="o">:</span><span class="w"> </span><span class="s2">"node"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">setupFiles</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;rootDir&gt;/tests/setupEnv.js"</span><span class="p">],</span><span class="w">     </span><span class="c1">// loads .env.test</span>
+<span class="w">  </span><span class="nx">globalSetup</span><span class="o">:</span><span class="w"> </span><span class="s2">"&lt;rootDir&gt;/tests/globalSetup.js"</span><span class="p">,</span><span class="w">   </span><span class="c1">// create tables once</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// tests/setupEnv.js</span>
+<span class="nx">require</span><span class="p">(</span><span class="s2">"dotenv"</span><span class="p">).</span><span class="nx">config</span><span class="p">({</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s2">".env.test"</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// in each test file: start clean, and close the pool at the end</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../src/config/db"</span><span class="p">);</span>
+<span class="nx">beforeEach</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">query</span><span class="p">(</span><span class="s2">"TRUNCATE notes, users RESTART IDENTITY CASCADE"</span><span class="p">);</span><span class="w"> </span><span class="p">});</span><span class="w">  </span><span class="c1">// Postgres</span>
+<span class="nx">afterAll</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">pool</span><span class="p">.</span><span class="nx">end</span><span class="p">();</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Tests must be independent</p>
+<p>Each test should set up what it needs and not depend on another test running first. Then you can run one test alone, in any order, and trust the result.</p>
+</div>
+<h2 id="testing-apis--mocking-faking-the-slow-or-risky-parts">Mocking: faking the slow or risky parts</h2>
+<p>Don't send real emails or charge real cards in tests. Replace the module with a fake:</p>
+<div class="hl"><pre><span></span><code><span class="nx">jest</span><span class="p">.</span><span class="nx">mock</span><span class="p">(</span><span class="s2">"../src/services/email"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">sendWelcome</span><span class="o">:</span><span class="w"> </span><span class="nx">jest</span><span class="p">.</span><span class="nx">fn</span><span class="p">().</span><span class="nx">mockResolvedValue</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="p">}));</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"../src/services/email"</span><span class="p">);</span>
+
+<span class="nx">test</span><span class="p">(</span><span class="s2">"register sends a welcome email"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">app</span><span class="p">).</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/auth/register"</span><span class="p">).</span><span class="nx">send</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"A"</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"a@test.com"</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="o">:</span><span class="w"> </span><span class="s2">"password123"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">expect</span><span class="p">(</span><span class="nx">email</span><span class="p">.</span><span class="nx">sendWelcome</span><span class="p">).</span><span class="nx">toHaveBeenCalledWith</span><span class="p">(</span><span class="s2">"a@test.com"</span><span class="p">,</span><span class="w"> </span><span class="s2">"A"</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h2 id="testing-apis--coverage">Coverage</h2>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>test:coverage
+</code></pre></div>
+
+<p>This shows which lines your tests ran. Aim for the important paths (auth, payments, validation) to be well covered; 100% everywhere isn't the goal.</p>
+<h2 id="testing-apis--run-tests-on-every-push-github-actions">Run tests on every push (GitHub Actions)</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># .github/workflows/test.yml</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Tests</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">postgres</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres:17</span>
+<span class="w">        </span><span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> POSTGRES_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="nv">secret</span><span class="p p-Indicator">,</span><span class="nt"> POSTGRES_DB</span><span class="p">:</span><span class="w"> </span><span class="nv">notes_test</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"5432:5432"</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">options</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--health-cmd pg_isready --health-interval 5s --health-retries 10</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-node@v4</span>
+<span class="w">        </span><span class="nt">with</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> node-version</span><span class="p">:</span><span class="w"> </span><span class="nv">24</span><span class="p p-Indicator">,</span><span class="nt"> cache</span><span class="p">:</span><span class="w"> </span><span class="nv">npm</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm ci</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm test</span>
+<span class="w">        </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">DATABASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres://postgres:secret@localhost:5432/notes_test</span>
+<span class="w">          </span><span class="nt">JWT_SECRET</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ci-secret-that-is-at-least-32-characters-long</span>
+</code></pre></div>
+
+<p>A green tick on every pull request is something recruiters and teammates notice.</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Write unit tests for a <code>paginate(page, limit)</code> helper that returns <code>{ limit, offset }</code> and caps limit at 100.</li>
+<li>Write supertest tests for your books or notes API: one happy path, one validation error, one 404 and one 401 per endpoint.</li>
+<li>Set up a test database and truncate tables before each test.</li>
+<li>Add the GitHub Actions workflow and get a green tick.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">Why does supertest work without app.listen()?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It starts a server on port 3000</button>
+<button class="opt" type="button" data-i="1">It takes the exported app and sends requests to it directly</button>
+</div><p class="exp" hidden>Export the app from app.js; listen only in server.js.</p></div>
+<div class="q" data-correct="1"><p class="qt">toBe vs toEqual?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Same thing</button>
+<button class="opt" type="button" data-i="1">toBe checks identity (===); toEqual compares contents of objects and arrays</button>
+</div><p class="exp" hidden>Use toEqual / toMatchObject for response bodies.</p></div>
+<div class="q" data-correct="1"><p class="qt">Where should tests write data?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The development database</button>
+<button class="opt" type="button" data-i="1">A separate test database that's reset between tests</button>
+</div><p class="exp" hidden>Never let tests touch real data.</p></div>
+<div class="q" data-correct="0"><p class="qt">Why mock the email service?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Emails are slow, cost money, and would go to real people</button>
+<button class="opt" type="button" data-i="1">It makes tests fail</button>
+</div><p class="exp" hidden>Mocks replace side effects with fakes you can inspect.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Unit tests check one function; integration tests check endpoints through HTTP (the best value for APIs).</li>
+<li>Jest/Vitest: <code>describe</code>, <code>test</code>, <code>expect(x).toBe/toEqual/toMatchObject</code>, <code>beforeAll/beforeEach/afterAll</code>.</li>
+<li>supertest: <code>await request(app).post(url).set(header).send(body)</code> → check <code>res.status</code> and <code>res.body</code>.</li>
+<li>Test happy paths, validation, auth (401/403), not found and conflicts.</li>
+<li>Use a separate test database, mock side effects, and run tests in GitHub Actions.</li>
+</ul>
+</div>

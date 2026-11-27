@@ -1,0 +1,417 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>The exact shape of an HTTP request and response</li>
+<li>Every method and status code you'll use, and when</li>
+<li>The headers you should recognise</li>
+<li>CORS, explained properly (and why the browser blocks your API)</li>
+<li>Content types: JSON, forms and file uploads</li>
+</ul>
+</div>
+<h2 id="http-deep-dive--a-request-and-a-response-up-close">A request and a response, up close</h2>
+<p>HTTP messages are just <strong>text</strong> with a fixed layout. Here's a real request your browser might send:</p>
+<div class="hl"><pre><span></span><code><span class="nf">POST</span> <span class="nn">/api/notes</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="o">:</span> <span class="l">api.example.com</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/json</span>
+<span class="na">Authorization</span><span class="o">:</span> <span class="l">Bearer eyJhbGciOiJIUzI1NiJ9...</span>
+<span class="na">Accept</span><span class="o">:</span> <span class="l">application/json</span>
+<span class="na">User-Agent</span><span class="o">:</span> <span class="l">Mozilla/5.0 ...</span>
+
+<span class="p">{</span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Buy milk"</span><span class="p">,</span><span class="w"> </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2 litres"</span><span class="p">}</span>
+</code></pre></div>
+
+<p>And the server's response:</p>
+<div class="hl"><pre><span></span><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">201</span> <span class="ne">Created</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/json; charset=utf-8</span>
+<span class="na">Location</span><span class="o">:</span> <span class="l">/api/notes/57</span>
+<span class="na">Content-Length</span><span class="o">:</span> <span class="l">62</span>
+
+<span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">57</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Buy milk"</span><span class="p">,</span><span class="w"> </span><span class="nt">"body"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2 litres"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pinned"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+</code></pre></div>
+
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" width="680" height="290"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><text xml:space="preserve" x="175" y="22" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#087ea4">REQUEST  (client → server)</text><rect x="95" y="34" width="237" height="34" rx="6" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="105" y="54.8" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="400" fill="#0b4f66">POST /api/notes HTTP/1.1</text><text xml:space="preserve" x="87" y="55.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">start line</text><rect x="95" y="76" width="237" height="76" rx="6" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="105" y="104.2" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="400" fill="#0b4f66">Host: api.example.com</text><text x="105" y="119.8" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#0b4f66" opacity="0.85">Content-Type: application/json</text><text x="105" y="133.2" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#0b4f66" opacity="0.85">Authorization: Bearer eyJhbGci…</text><text xml:space="preserve" x="87" y="118.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">headers</text><rect x="95" y="160" width="237" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/><text xml:space="preserve" x="87" y="173.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">empty line</text><rect x="95" y="186" width="237" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="105" y="209.8" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="400" fill="#1e293b">{ &quot;title&quot;: &quot;Buy milk&quot; }</text><text xml:space="preserve" x="87" y="210.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">body</text><text xml:space="preserve" x="508" y="22" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">RESPONSE  (server → client)</text><rect x="428" y="34" width="237" height="34" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="438" y="54.8" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="400" fill="#065f46">HTTP/1.1 201 Created</text><text xml:space="preserve" x="420" y="55.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">status line</text><rect x="428" y="76" width="237" height="76" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="438" y="104.2" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="400" fill="#065f46">Content-Type: application/json</text><text x="438" y="119.8" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#065f46" opacity="0.85">Location: /api/notes/42</text><text x="438" y="133.2" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="8.7" font-weight="400" fill="#065f46" opacity="0.85">Set-Cookie: sid=…; HttpOnly</text><text xml:space="preserve" x="420" y="118.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">headers</text><rect x="428" y="160" width="237" height="18" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="5 4"/><text xml:space="preserve" x="420" y="173.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">empty line</text><rect x="428" y="186" width="237" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="438" y="209.8" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="400" fill="#1e293b">{ &quot;id&quot;: 42, &quot;title&quot;: &quot;Buy milk&quot; }</text><text xml:space="preserve" x="420" y="210.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#64748b">body</text><text xml:space="preserve" x="340" y="280" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">Headers are &quot;Name: value&quot; lines. The empty line says &quot;headers are over, body next&quot;.</text></svg></div><figcaption>Both requests and responses have a first line, headers, an empty line, and an optional body.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Request</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>First line</strong></td>
+<td>Method, path, HTTP version</td>
+<td>HTTP version, status code, reason</td>
+</tr>
+<tr>
+<td><strong>Headers</strong></td>
+<td>Extra information as <code>Name: value</code> lines</td>
+<td>Same</td>
+</tr>
+<tr>
+<td><strong>Blank line</strong></td>
+<td>Separates headers from the body</td>
+<td>Same</td>
+</tr>
+<tr>
+<td><strong>Body</strong></td>
+<td>Data you send (POST/PUT/PATCH)</td>
+<td>The data or page you get back</td>
+</tr>
+</tbody>
+</table>
+<p>Build your own requests and see the raw text and the server's answer:</p>
+<div class="demo" data-demo="requestbuilder" data-arg=""></div>
+
+<h2 id="http-deep-dive--methods">Methods</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+<th>Has a body?</th>
+<th>Safe?</th>
+<th>Idempotent?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td>Read</td>
+<td>No</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>Create / run an action</td>
+<td>Yes</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td>Replace a whole thing</td>
+<td>Yes</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td>Change some fields</td>
+<td>Yes</td>
+<td>❌</td>
+<td>usually</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>Remove</td>
+<td>Rarely</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>HEAD</code></td>
+<td>Like GET but only headers</td>
+<td>No</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>OPTIONS</code></td>
+<td>"What am I allowed to do?" (used by CORS)</td>
+<td>No</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Safe</strong> = doesn't change anything on the server.</li>
+<li><strong>Idempotent</strong> = doing it twice has the same effect as once. Deleting note 5 twice still leaves it deleted. Creating twice makes two notes, so POST isn't idempotent.</li>
+</ul>
+<h2 id="http-deep-dive--status-codes-you-ll-actually-use">Status codes you'll actually use</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>200</strong></td>
+<td>OK</td>
+<td>A successful GET, PATCH or PUT</td>
+</tr>
+<tr>
+<td><strong>201</strong></td>
+<td>Created</td>
+<td>A POST created something (include the new item)</td>
+</tr>
+<tr>
+<td><strong>204</strong></td>
+<td>No Content</td>
+<td>Success with nothing to send back (often DELETE)</td>
+</tr>
+<tr>
+<td><strong>301 / 302</strong></td>
+<td>Moved / Found</td>
+<td>Redirects</td>
+</tr>
+<tr>
+<td><strong>304</strong></td>
+<td>Not Modified</td>
+<td>The browser's cached copy is still fine</td>
+</tr>
+<tr>
+<td><strong>400</strong></td>
+<td>Bad Request</td>
+<td>Invalid input: missing fields, wrong format</td>
+</tr>
+<tr>
+<td><strong>401</strong></td>
+<td>Unauthorized</td>
+<td><strong>Not logged in</strong> (no or bad credentials)</td>
+</tr>
+<tr>
+<td><strong>403</strong></td>
+<td>Forbidden</td>
+<td>Logged in, but <strong>not allowed</strong></td>
+</tr>
+<tr>
+<td><strong>404</strong></td>
+<td>Not Found</td>
+<td>The resource doesn't exist</td>
+</tr>
+<tr>
+<td><strong>409</strong></td>
+<td>Conflict</td>
+<td>Clashes with existing data (email already registered)</td>
+</tr>
+<tr>
+<td><strong>413</strong></td>
+<td>Payload Too Large</td>
+<td>The upload or body is too big</td>
+</tr>
+<tr>
+<td><strong>422</strong></td>
+<td>Unprocessable Entity</td>
+<td>Well-formed but fails validation (some APIs use 400 for this)</td>
+</tr>
+<tr>
+<td><strong>429</strong></td>
+<td>Too Many Requests</td>
+<td>Rate limit hit</td>
+</tr>
+<tr>
+<td><strong>500</strong></td>
+<td>Internal Server Error</td>
+<td>Your code crashed (never on purpose)</td>
+</tr>
+<tr>
+<td><strong>503</strong></td>
+<td>Service Unavailable</td>
+<td>Down for maintenance or overloaded</td>
+</tr>
+</tbody>
+</table>
+<div class="box key">
+<p class="box-t">401 vs 403</p>
+<p><strong>401</strong> = "who are you?" (log in first). <strong>403</strong> = "I know who you are, and you can't do this" (e.g. a normal user trying an admin action).</p>
+</div>
+<h2 id="http-deep-dive--headers-you-should-recognise">Headers you should recognise</h2>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Direction</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Content-Type</code></td>
+<td>both</td>
+<td>The format of the body: <code>application/json</code>, <code>text/html</code>, <code>multipart/form-data</code></td>
+</tr>
+<tr>
+<td><code>Content-Length</code></td>
+<td>both</td>
+<td>Size of the body in bytes</td>
+</tr>
+<tr>
+<td><code>Accept</code></td>
+<td>request</td>
+<td>Formats the client can handle</td>
+</tr>
+<tr>
+<td><code>Authorization</code></td>
+<td>request</td>
+<td>Credentials, e.g. <code>Bearer &lt;token&gt;</code></td>
+</tr>
+<tr>
+<td><code>Cookie</code></td>
+<td>request</td>
+<td>Cookies the browser stored for this site</td>
+</tr>
+<tr>
+<td><code>Set-Cookie</code></td>
+<td>response</td>
+<td>Asks the browser to store a cookie</td>
+</tr>
+<tr>
+<td><code>Location</code></td>
+<td>response</td>
+<td>Where the new resource is, or where to redirect</td>
+</tr>
+<tr>
+<td><code>Cache-Control</code></td>
+<td>response</td>
+<td>How long it may be cached</td>
+</tr>
+<tr>
+<td><code>Origin</code></td>
+<td>request</td>
+<td>Which website made the request (used by CORS)</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Origin</code></td>
+<td>response</td>
+<td>Which websites may read this response (CORS)</td>
+</tr>
+<tr>
+<td><code>User-Agent</code></td>
+<td>request</td>
+<td>Which browser/app is asking</td>
+</tr>
+</tbody>
+</table>
+<h2 id="http-deep-dive--cors-explained-properly">CORS, explained properly</h2>
+<p>You build an API on <code>http://localhost:3000</code> and a React app on <code>http://localhost:5173</code>. The React app calls your API and the browser console shows:</p>
+<div class="hl"><pre><span></span><code>Access to fetch at 'http://localhost:3000/api/notes' from origin 'http://localhost:5173'
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present.
+</code></pre></div>
+
+<h3 id="http-deep-dive--why-it-happens">Why it happens</h3>
+<p>An <strong>origin</strong> is protocol + domain + port. <code>http://localhost:5173</code> and <code>http://localhost:3000</code> are <strong>different origins</strong>. Browsers follow the <strong>same-origin policy</strong>: a page may only <strong>read</strong> responses from its own origin, unless the server says otherwise. This stops a random website from reading your bank's API using your logged-in cookies.</p>
+<p><strong>CORS</strong> (Cross-Origin Resource Sharing) is how a server says "this other origin is allowed".</p>
+<div class="box analogy">
+<p class="box-t">Think of a building&#x27;s guest list</p>
+<p>The browser is a security guard. When a page from origin A asks to read data from origin B, the guard checks B's guest list (the <code>Access-Control-Allow-Origin</code> header). If A isn't on it, the guard blocks the answer, even though the request actually reached the server.</p>
+</div>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="20" y="20" width="200" height="60" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="120.0" y="47.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0b4f66">Browser</text><text x="120.0" y="63.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#0b4f66" opacity="0.85">page from app.example.com</text><rect x="460" y="20" width="200" height="60" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="560.0" y="47.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">API server</text><text x="560.0" y="63.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.7" font-weight="400" fill="#ffffff" opacity="0.85">api.example.com</text><path d="M120.0,80.0 L120.0,272.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M560.0,80.0 L560.0,272.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M120.0,110.0 L556.0,110.0" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#a3)"/><rect x="226.2" y="94.0" width="223.5" height="32" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="338.0" y="106.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#7c3aed">1. OPTIONS /api/notes  (preflight)</text><text xml:space="preserve" x="338.0" y="121.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#7c3aed">Origin: https://app.example.com</text><path d="M560.0,160.0 L124.0,160.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="151.0" y="144.0" width="382.1" height="32" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="342.0" y="156.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">2. 204  Access-Control-Allow-Origin: https://app.example.com</text><text xml:space="preserve" x="342.0" y="171.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">Access-Control-Allow-Methods: GET, POST, PATCH</text><path d="M120.0,210.0 L556.0,210.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="220.2" y="201.5" width="235.7" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="338.0" y="213.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">3. the real request: POST /api/notes</text><path d="M560.0,255.0 L124.0,255.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="199.8" y="246.5" width="284.5" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="342.0" y="258.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">4. 201 + data (with the Allow-Origin header)</text><text xml:space="preserve" x="340" y="293" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#ef4444" font-style="italic">If step 2 doesn&#x27;t allow the origin, the browser blocks the request and shows a CORS error</text></svg></div><figcaption>For non-simple requests the browser first sends an OPTIONS "preflight". Only if the server's answer allows the origin does it send the real request.</figcaption></figure>
+
+<h3 id="http-deep-dive--preflight-requests">Preflight requests</h3>
+<p>For requests that could change data or use custom headers (e.g. <code>PATCH</code>, <code>DELETE</code>, <code>Content-Type: application/json</code>, <code>Authorization</code>), the browser first sends an <strong>OPTIONS</strong> request ("preflight") to ask permission, then the real request.</p>
+<h3 id="http-deep-dive--fixing-it-in-express">Fixing it in Express</h3>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">cors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"cors"</span><span class="p">);</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">cors</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">origin</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"http://localhost:5173"</span><span class="p">,</span><span class="w"> </span><span class="s2">"https://myapp.com"</span><span class="p">],</span><span class="w">   </span><span class="c1">// who may call</span>
+<span class="w">  </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">                                         </span><span class="c1">// allow cookies</span>
+<span class="p">}));</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">CORS is enforced by browsers only</p>
+<p>Postman, curl and other servers ignore CORS completely. It protects <strong>users' browsers</strong>, not your API. Real protection still comes from authentication. And don't use <code>origin: "*"</code> together with cookies; list your real frontend origins.</p>
+</div>
+<h2 id="http-deep-dive--content-types-and-how-express-reads-them">Content types and how Express reads them</h2>
+<table>
+<thead>
+<tr>
+<th>Body format</th>
+<th><code>Content-Type</code></th>
+<th>Sent by</th>
+<th>Express parser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON</td>
+<td><code>application/json</code></td>
+<td><code>fetch</code> with <code>JSON.stringify</code>, Postman</td>
+<td><code>express.json()</code></td>
+</tr>
+<tr>
+<td>Form fields</td>
+<td><code>application/x-www-form-urlencoded</code></td>
+<td>A plain HTML <code>&lt;form&gt;</code></td>
+<td><code>express.urlencoded({ extended: true })</code></td>
+</tr>
+<tr>
+<td>Files + fields</td>
+<td><code>multipart/form-data</code></td>
+<td>Forms with file inputs</td>
+<td><code>multer</code> (station 27)</td>
+</tr>
+<tr>
+<td>Plain text</td>
+<td><code>text/plain</code></td>
+<td>Rarely</td>
+<td><code>express.text()</code></td>
+</tr>
+</tbody>
+</table>
+<p>If <code>req.body</code> is <code>undefined</code> in your route, you almost always forgot the parser, or the client sent the wrong <code>Content-Type</code>.</p>
+<h3 id="http-deep-dive--sending-requests-from-code">Sending requests from code</h3>
+<div class="hl"><pre><span></span><code><span class="c1">// from a frontend or another Node service (fetch is built into Node 18+)</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s2">"http://localhost:3000/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"Content-Type"</span><span class="o">:</span><span class="w"> </span><span class="s2">"application/json"</span><span class="p">,</span><span class="w"> </span><span class="nx">Authorization</span><span class="o">:</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"Buy milk"</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">});</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">res</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`Request failed: </span><span class="si">${</span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1"># from the terminal with curl</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:3000/api/notes<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"title":"Buy milk"}'</span>
+</code></pre></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Open your browser's DevTools → Network tab on any site. Click a request and find its method, status, <code>Content-Type</code> and <code>Set-Cookie</code> headers.</li>
+<li>With curl, request <code>https://jsonplaceholder.typicode.com/posts/1</code> with <code>-i</code> to see the response headers.</li>
+<li>Send a POST to <code>https://jsonplaceholder.typicode.com/posts</code> with a JSON body. What status code comes back?</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">A user who isn't logged in calls a protected endpoint. Which status?</p><div class="opts">
+<button class="opt" type="button" data-i="0">403</button>
+<button class="opt" type="button" data-i="1">401</button>
+<button class="opt" type="button" data-i="2">404</button>
+</div><p class="exp" hidden>401 = not authenticated. 403 = authenticated but not allowed.</p></div>
+<div class="q" data-correct="1"><p class="qt">A POST created a new note. Best status code?</p><div class="opts">
+<button class="opt" type="button" data-i="0">200</button>
+<button class="opt" type="button" data-i="1">201 Created</button>
+<button class="opt" type="button" data-i="2">204</button>
+</div><p class="exp" hidden>201 says something new was created; include it (and often a Location header).</p></div>
+<div class="q" data-correct="1"><p class="qt">Why does the browser block your React app from reading your API on another port?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The API crashed</button>
+<button class="opt" type="button" data-i="1">Different origins; the server didn't send an Access-Control-Allow-Origin header allowing it</button>
+<button class="opt" type="button" data-i="2">React doesn't support fetch</button>
+</div><p class="exp" hidden>Fix it with the cors middleware listing your frontend origin.</p></div>
+<div class="q" data-correct="1"><p class="qt">req.body is undefined in an Express POST route. Most likely cause?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The database is down</button>
+<button class="opt" type="button" data-i="1">express.json() isn't set up, or the client didn't send Content-Type: application/json</button>
+</div><p class="exp" hidden>Express only fills req.body after a matching body parser runs.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>HTTP messages: first line, headers, blank line, body.</li>
+<li>Methods: GET read, POST create, PUT replace, PATCH update, DELETE remove.</li>
+<li>Status: 2xx success, 4xx client mistake (400, 401, 403, 404, 409, 429), 5xx server mistake.</li>
+<li>CORS is the browser asking "may this origin read that origin?"; fix it with the <code>cors</code> middleware and a list of allowed origins.</li>
+<li>Match <code>Content-Type</code> to the parser: <code>express.json()</code>, <code>express.urlencoded()</code>, multer.</li>
+</ul>
+</div>

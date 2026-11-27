@@ -1,0 +1,254 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Why backend code has to "wait" for things, and how JavaScript waits without freezing</li>
+<li>Callbacks, then Promises, then async/await: the same idea, getting easier</li>
+<li>Handling errors in async code</li>
+<li>Running several things at once with <code>Promise.all</code></li>
+</ul>
+</div>
+<p>This is one of the most important stations. <strong>Almost everything a backend does involves waiting</strong>: for the database, for a file, for another API. If async clicks, Node clicks.</p>
+<h2 id="async-javascript--why-waiting-matters">Why waiting matters</h2>
+<p>A database query might take 50 milliseconds. Reading a big file might take a second. Calling a payment API might take two. During that time, a server might receive <strong>hundreds</strong> of other requests.</p>
+<div class="box analogy">
+<p class="box-t">Think of a single waiter in a busy restaurant</p>
+<p>A bad waiter takes your order, walks to the kitchen, and <strong>stands there</strong> until your food is ready, ignoring every other table. A good waiter gives the order to the kitchen, then serves other tables, and comes back when the kitchen rings the bell.</p>
+<p>JavaScript in Node is the <strong>good waiter</strong>: it starts slow tasks, carries on with other work, and comes back when each task is done.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"1. Order taken"</span><span class="p">);</span>
+<span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"3. Food is ready!"</span><span class="p">),</span><span class="w"> </span><span class="mf">2000</span><span class="p">);</span><span class="w">   </span><span class="c1">// "ring the bell in 2 seconds"</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"2. Serving other tables"</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Output:</p>
+<div class="hl"><pre><span></span><code>1. Order taken
+2. Serving other tables
+3. Food is ready!      ← two seconds later
+</code></pre></div>
+
+<p>The code <strong>didn't wait</strong> at <code>setTimeout</code>. It asked to be called back later and moved on. That's <strong>asynchronous</strong> (async) code.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="20" width="206" height="34" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="118.0" y="41.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#7c2d12">Callbacks</text><rect x="15" y="62" width="206" height="130" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text xml:space="preserve" x="25" y="86" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">getUser(id, (err, u) =&gt; {</text><text xml:space="preserve" x="25" y="107" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  getNotes(u, (err, n) =&gt; {</text><text xml:space="preserve" x="25" y="128" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">    show(n);</text><text xml:space="preserve" x="25" y="149" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  });</text><text xml:space="preserve" x="25" y="170" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">});</text><text xml:space="preserve" x="118" y="215" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">nesting grows → &quot;callback hell&quot;</text><rect x="237" y="20" width="206" height="34" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="340.0" y="41.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#4c1d95">Promises</text><rect x="237" y="62" width="206" height="130" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text xml:space="preserve" x="247" y="86" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">getUser(id)</text><text xml:space="preserve" x="247" y="107" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  .then(u =&gt; getNotes(u))</text><text xml:space="preserve" x="247" y="128" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  .then(n =&gt; show(n))</text><text xml:space="preserve" x="247" y="149" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  .catch(handle);</text><text xml:space="preserve" x="340" y="215" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">a flat chain, one .catch</text><rect x="459" y="20" width="206" height="34" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/><text x="562.0" y="41.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#065f46">async / await</text><rect x="459" y="62" width="206" height="130" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text xml:space="preserve" x="469" y="86" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">try {</text><text xml:space="preserve" x="469" y="107" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  const u = await getUser(id);</text><text xml:space="preserve" x="469" y="128" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  const n = await getNotes(u);</text><text xml:space="preserve" x="469" y="149" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">  show(n);</text><text xml:space="preserve" x="469" y="170" text-anchor="start" font-family="DejaVu Sans Mono, monospace" font-size="10.2" font-weight="400" fill="#1e293b">} catch (e) { handle(e); }</text><text xml:space="preserve" x="562" y="215" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">reads top to bottom ✓</text><path d="M221.0,37.0 L237.0,37.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><path d="M443.0,37.0 L459.0,37.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><text xml:space="preserve" x="340" y="242" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b">Same job: get a user, then their notes, then show them</text></svg></div><figcaption>The same "wait for data" task written three ways: callbacks, Promises, async/await.</figcaption></figure>
+
+<h2 id="async-javascript--step-1-callbacks-the-old-way">Step 1: callbacks (the old way)</h2>
+<p>A <strong>callback</strong> is a function you hand over, saying "call this when you're done".</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"fs"</span><span class="p">);</span>
+
+<span class="nx">fs</span><span class="p">.</span><span class="nx">readFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"utf8"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Could not read file:"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"File says:"</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"This prints FIRST, while the file is being read"</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Node's old style: the callback's <strong>first argument is the error</strong> (or <code>null</code>), the second is the result.</p>
+<h3 id="async-javascript--callback-hell">Callback hell</h3>
+<p>When one step depends on the previous one, callbacks nest deeper and deeper:</p>
+<div class="hl"><pre><span></span><code><span class="nx">getUser</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">getOrders</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">orders</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">getInvoice</span><span class="p">(</span><span class="nx">orders</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">invoice</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">sendEmail</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">invoice</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ...this shape is called the "pyramid of doom"</span>
+<span class="w">      </span><span class="p">});</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<p>Hard to read, and error handling repeats at every level. Promises fixed this.</p>
+<h2 id="async-javascript--step-2-promises">Step 2: Promises</h2>
+<p>A <strong>Promise</strong> is an object that represents a value you'll get <strong>later</strong>. It's in one of three states:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pending</strong></td>
+<td>Still waiting</td>
+</tr>
+<tr>
+<td><strong>fulfilled</strong> (resolved)</td>
+<td>Done, here's the value</td>
+</tr>
+<tr>
+<td><strong>rejected</strong></td>
+<td>Failed, here's the error</td>
+</tr>
+</tbody>
+</table>
+<div class="box analogy">
+<p class="box-t">Think of a token at a food counter</p>
+<p>You order and get a token (the Promise). It's "pending". When your number is called, it's "fulfilled" and you get your food. If they ran out, it's "rejected" with a reason.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"fs/promises"</span><span class="p">);</span><span class="w">     </span><span class="c1">// the Promise version of fs</span>
+
+<span class="nx">fs</span><span class="p">.</span><span class="nx">readFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"utf8"</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">then</span><span class="p">((</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"File says:"</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span><span class="w">               </span><span class="c1">// whatever you return goes to the next .then</span>
+<span class="w">  </span><span class="p">})</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">then</span><span class="p">((</span><span class="nx">length</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Characters:"</span><span class="p">,</span><span class="w"> </span><span class="nx">length</span><span class="p">))</span>
+<span class="w">  </span><span class="p">.</span><span class="k">catch</span><span class="p">((</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Failed:"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">))</span><span class="w">   </span><span class="c1">// ONE catch for the whole chain</span>
+<span class="w">  </span><span class="p">.</span><span class="k">finally</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Done either way"</span><span class="p">));</span>
+</code></pre></div>
+
+<p>Making your own Promise (you'll rarely need to, but it shows how they work):</p>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">wait</span><span class="p">(</span><span class="nx">ms</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Promise</span><span class="p">((</span><span class="nx">resolve</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">resolve</span><span class="p">,</span><span class="w"> </span><span class="nx">ms</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="nx">wait</span><span class="p">(</span><span class="mf">1000</span><span class="p">).</span><span class="nx">then</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"One second later"</span><span class="p">));</span>
+</code></pre></div>
+
+<h2 id="async-javascript--step-3-async-await-the-modern-way">Step 3: async / await (the modern way)</h2>
+<p><code>async</code>/<code>await</code> lets you write Promise code that <strong>reads top to bottom</strong>, like normal code.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">fs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"fs/promises"</span><span class="p">);</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">showNote</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fs</span><span class="p">.</span><span class="nx">readFile</span><span class="p">(</span><span class="s2">"notes.txt"</span><span class="p">,</span><span class="w"> </span><span class="s2">"utf8"</span><span class="p">);</span><span class="w">   </span><span class="c1">// wait here (without freezing Node)</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"File says:"</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Characters:"</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Failed:"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nx">showNote</span><span class="p">();</span>
+</code></pre></div>
+
+<p>The rules:</p>
+<ol>
+<li><code>await</code> can only be used inside an <strong><code>async</code> function</strong> (or at the top level of an ES module).</li>
+<li><code>await somePromise</code> <strong>pauses that function</strong> until the Promise settles, then gives you the value.</li>
+<li>While it's paused, <strong>Node keeps doing other work</strong> (serving other requests).</li>
+<li>A rejected Promise becomes a <strong>thrown error</strong>, so you use normal <code>try/catch</code>.</li>
+<li>An <code>async</code> function <strong>always returns a Promise</strong>.</li>
+</ol>
+<p>The callback-hell example becomes:</p>
+<div class="hl"><pre><span></span><code><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">sendLatestInvoice</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getUser</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getOrders</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">invoice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getInvoice</span><span class="p">(</span><span class="nx">orders</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">sendEmail</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">invoice</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>This is how <strong>every Express route that talks to a database</strong> will look:</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/notes/:id"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Note</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span><span class="w">   </span><span class="c1">// wait for the database</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h2 id="async-javascript--doing-several-things-at-once-promise-all">Doing several things at once: Promise.all</h2>
+<p>If two tasks <strong>don't depend on each other</strong>, don't wait for them one by one:</p>
+<div class="hl"><pre><span></span><code><span class="c1">// ❌ Slow: total time = time(a) + time(b)</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getUser</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">settings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getSettings</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+
+<span class="c1">// ✅ Fast: both start together; total time = the slower one</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">user2</span><span class="p">,</span><span class="w"> </span><span class="nx">settings2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">([</span><span class="nx">getUser</span><span class="p">(</span><span class="nx">id</span><span class="p">),</span><span class="w"> </span><span class="nx">getSettings</span><span class="p">(</span><span class="nx">id</span><span class="p">)]);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>Helper</th>
+<th>Waits for</th>
+<th>If one fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Promise.all([...])</code></td>
+<td>all to succeed</td>
+<td>rejects immediately</td>
+</tr>
+<tr>
+<td><code>Promise.allSettled([...])</code></td>
+<td>all to finish</td>
+<td>gives you each result or error</td>
+</tr>
+<tr>
+<td><code>Promise.race([...])</code></td>
+<td>the first to finish</td>
+<td>depends on the first</td>
+</tr>
+<tr>
+<td><code>Promise.any([...])</code></td>
+<td>the first to <strong>succeed</strong></td>
+<td>only fails if all fail</td>
+</tr>
+</tbody>
+</table>
+<h2 id="async-javascript--common-async-mistakes">Common async mistakes</h2>
+<div class="hl"><pre><span></span><code><span class="c1">// ❌ 1. Forgetting await: you get a Promise, not the data</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getUser</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">);</span><span class="w">      </span><span class="c1">// undefined — user is a Promise!</span>
+
+<span class="c1">// ✅</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">user1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getUser</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+
+<span class="c1">// ❌ 2. await inside forEach doesn't wait</span>
+<span class="nx">ids</span><span class="p">.</span><span class="nx">forEach</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">deleteNote</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"done"</span><span class="p">);</span><span class="w">          </span><span class="c1">// prints before the deletes finish</span>
+
+<span class="c1">// ✅ use for...of (one by one) or Promise.all (all at once)</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">ids</span><span class="p">)</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">deleteNote</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="nx">ids</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">deleteNote</span><span class="p">(</span><span class="nx">id</span><span class="p">)));</span>
+
+<span class="c1">// ❌ 3. No error handling: an unhandled rejection can crash Node</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">riskyThing</span><span class="p">();</span>
+
+<span class="c1">// ✅</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">riskyThing</span><span class="p">();</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* handle it */</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Write <code>wait(ms)</code> that returns a Promise. Use it with <code>await</code> to print "3… 2… 1… Go!" one second apart.</li>
+<li>Write <code>fakeFetchUser(id)</code> that resolves <code>{ id, name: "User " + id }</code> after 500 ms, but rejects with an Error if <code>id</code> is 0. Call it with try/catch for ids 1 and 0.</li>
+<li>Fetch users 1, 2 and 3 with <code>Promise.all</code> and measure the time with <code>console.time("all")</code> / <code>console.timeEnd("all")</code>. Compare with awaiting them one by one.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What does <code>await</code> do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Freezes the whole Node process until the task finishes</button>
+<button class="opt" type="button" data-i="1">Pauses only the current async function until the Promise settles, while Node handles other work</button>
+<button class="opt" type="button" data-i="2">Makes code run faster</button>
+</div><p class="exp" hidden>Node stays free to serve other requests while your function waits.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does an async function always return?</p><div class="opts">
+<button class="opt" type="button" data-i="0">undefined</button>
+<button class="opt" type="button" data-i="1">A Promise</button>
+<button class="opt" type="button" data-i="2">The value you return, directly</button>
+</div><p class="exp" hidden>Even <code>return 5</code> inside an async function gives the caller a Promise that resolves to 5.</p></div>
+<div class="q" data-correct="1"><p class="qt">Two independent database calls. Fastest way to wait for both?</p><div class="opts">
+<button class="opt" type="button" data-i="0">await one, then await the other</button>
+<button class="opt" type="button" data-i="1">await Promise.all([a(), b()])</button>
+<button class="opt" type="button" data-i="2">setTimeout</button>
+</div><p class="exp" hidden>Promise.all starts them together.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why doesn't <code>await</code> work inside <code>array.forEach</code>?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It does work</button>
+<button class="opt" type="button" data-i="1">forEach doesn't wait for the async callbacks it starts</button>
+</div><p class="exp" hidden>Use for...of or Promise.all with map.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Backends wait a lot (database, files, APIs). Async lets Node keep working while it waits.</li>
+<li>Callbacks → Promises → async/await: same idea, easier each time.</li>
+<li>A Promise is pending, fulfilled or rejected. <code>await</code> gets its value; <code>try/catch</code> handles rejections.</li>
+<li>Independent tasks: <code>await Promise.all([...])</code>.</li>
+<li>Don't forget <code>await</code>, and never use <code>await</code> inside <code>forEach</code>.</li>
+</ul>
+</div>

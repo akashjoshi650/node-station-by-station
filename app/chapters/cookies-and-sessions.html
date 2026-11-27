@@ -1,0 +1,273 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>Why the web "forgets" you between requests, and how cookies fix it</li>
+<li>Setting and reading cookies in Express, and what every cookie option does</li>
+<li>Sessions with <code>express-session</code>, and storing them in a database or Redis</li>
+<li>A complete login / logout flow using sessions</li>
+</ul>
+</div>
+<h2 id="cookies-and-sessions--the-problem-http-has-no-memory">The problem: HTTP has no memory</h2>
+<p>HTTP is <strong>stateless</strong> (station 1): each request is a stranger. You log in with request #1, and request #2 arrives with no idea who you are. Something must travel with <strong>every</strong> request to say "it's me again".</p>
+<h2 id="cookies-and-sessions--cookies-small-notes-the-browser-carries">Cookies: small notes the browser carries</h2>
+<p>A <strong>cookie</strong> is a small piece of text the <strong>server asks the browser to store</strong>. The browser then sends it back <strong>automatically</strong> with every request to that site.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="20" y="15" width="200" height="50" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="120.0" y="44.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0b4f66">Browser</text><rect x="460" y="15" width="200" height="50" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="560.0" y="44.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">Server</text><path d="M120.0,65.0 L120.0,270.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M560.0,65.0 L560.0,270.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M120.0,95.0 L556.0,95.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="217.1" y="86.5" width="241.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="338.0" y="98.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">POST /api/theme   { &quot;theme&quot;: &quot;dark&quot; }</text><path d="M560.0,140.0 L124.0,140.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="215.0" y="124.0" width="254.0" height="32" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="342.0" y="136.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#f97316">200 OK</text><text xml:space="preserve" x="342.0" y="151.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#f97316">Set-Cookie: theme=dark; Max-Age=2592000</text><rect x="15" y="160" width="95" height="46" rx="8" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/><text x="62.5" y="180.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#7c2d12">cookie jar</text><text x="62.5" y="195.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="8.2" font-weight="400" fill="#7c2d12" opacity="0.85">theme=dark</text><path d="M120.0,220.0 L556.0,220.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="204.9" y="204.0" width="266.2" height="32" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="338.0" y="216.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">GET /api/settings</text><text xml:space="preserve" x="338.0" y="231.0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">Cookie: theme=dark   (sent automatically)</text><text xml:space="preserve" x="340" y="268" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#64748b" font-style="italic">Every later request to this site carries the cookie, until it expires</text></svg></div><figcaption>The server sets a cookie with Set-Cookie; the browser sends it back on every later request with the Cookie header.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">200</span> <span class="ne">OK</span>
+<span class="na">Set-Cookie</span><span class="o">:</span> <span class="l">theme=dark; Path=/; Max-Age=2592000; SameSite=Lax</span>
+
+GET /api/settings HTTP/1.1
+Cookie: theme=dark
+</code></pre></div>
+
+<div class="box analogy">
+<p class="box-t">A coat-check ticket</p>
+<p>You hand over your coat, and the attendant gives you a numbered ticket. You don't carry the coat around; you just show the ticket and they know which coat is yours. A session cookie is that ticket: the browser carries a small id, the server keeps the real information.</p>
+</div>
+<h2 id="cookies-and-sessions--cookies-in-express">Cookies in Express</h2>
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>cookie-parser
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">cookieParser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"cookie-parser"</span><span class="p">);</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">cookieParser</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">COOKIE_SECRET</span><span class="p">));</span><span class="w">   </span><span class="c1">// the secret enables signed cookies</span>
+
+<span class="c1">// SET</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/theme"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">cookie</span><span class="p">(</span><span class="s2">"theme"</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">theme</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">httpOnly</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">              </span><span class="c1">// front-end JS may read this one (it's not secret)</span>
+<span class="w">    </span><span class="nx">sameSite</span><span class="o">:</span><span class="w"> </span><span class="s2">"lax"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">maxAge</span><span class="o">:</span><span class="w"> </span><span class="mf">30</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">24</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000</span><span class="p">,</span><span class="w">   </span><span class="c1">// 30 days, in milliseconds</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// READ</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/theme"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">theme</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">cookies</span><span class="p">.</span><span class="nx">theme</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">"light"</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// DELETE (options like path must match the ones used to set it)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/theme/reset"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">clearCookie</span><span class="p">(</span><span class="s2">"theme"</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">204</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// SIGNED: tamper-proof (the browser can see it, but can't change it unnoticed)</span>
+<span class="nx">res</span><span class="p">.</span><span class="nx">cookie</span><span class="p">(</span><span class="s2">"userId"</span><span class="p">,</span><span class="w"> </span><span class="s2">"7"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">signed</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">httpOnly</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">req</span><span class="p">.</span><span class="nx">signedCookies</span><span class="p">.</span><span class="nx">userId</span><span class="p">;</span><span class="w">   </span><span class="c1">// "7", or false if someone edited it</span>
+</code></pre></div>
+
+<h2 id="cookies-and-sessions--cookie-options-learn-these-by-heart">Cookie options: learn these by heart</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Use for login cookies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>httpOnly</code></td>
+<td>JavaScript in the page <strong>can't read</strong> the cookie</td>
+<td>✅ Always: stops XSS from stealing it</td>
+</tr>
+<tr>
+<td><code>secure</code></td>
+<td>Only sent over <strong>HTTPS</strong></td>
+<td>✅ In production</td>
+</tr>
+<tr>
+<td><code>sameSite</code></td>
+<td>Whether it's sent on requests from <strong>other</strong> sites</td>
+<td><code>"lax"</code> (default good choice) or <code>"strict"</code>; <code>"none"</code> + secure only for cross-site setups</td>
+</tr>
+<tr>
+<td><code>maxAge</code> / <code>expires</code></td>
+<td>When it expires. Without one, it's a "session cookie" that dies when the browser closes</td>
+<td>Your session length</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>Which paths receive it</td>
+<td><code>/</code></td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>Which (sub)domains receive it</td>
+<td>Usually leave unset</td>
+</tr>
+</tbody>
+</table>
+<p>Play with the options and see when the browser would send or block the cookie:</p>
+<div class="demo" data-demo="cookies" data-arg=""></div>
+
+<div class="box key">
+<p class="box-t">sameSite and CSRF</p>
+<p><strong>CSRF</strong> (cross-site request forgery) is when an evil site makes your browser send a request to your bank, and the browser helpfully attaches your bank cookie. <code>sameSite: "lax"</code> stops cookies being sent on cross-site POSTs, which blocks most CSRF. Station 26 covers the rest.</p>
+</div>
+<h2 id="cookies-and-sessions--sessions-the-server-remembers-the-cookie-points">Sessions: the server remembers, the cookie points</h2>
+<p>Putting real data (like "role: admin") in a cookie is dangerous: the user could edit it. A <strong>session</strong> keeps the data <strong>on the server</strong>, and the cookie only holds a long random <strong>session id</strong>.</p>
+<figure class="diagram"><div class="paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300"><defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a0s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a1s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087ea4"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f97316"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a3s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a4s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#10b981"/></marker><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker><marker id="a6s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs><rect x="15" y="15" width="170" height="50" rx="8" fill="#e7f6fb" stroke="#087ea4" stroke-width="1.6"/><text x="100.0" y="44.2" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0b4f66">Browser</text><rect x="255" y="15" width="170" height="50" rx="8" fill="#0f172a" stroke="#0f172a" stroke-width="1.6"/><text x="340.0" y="43.8" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">Express + express-session</text><rect x="495" y="15" width="170" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/><text x="580.0" y="37.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#4c1d95">Session store</text><text x="580.0" y="53.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="10.2" font-weight="400" fill="#4c1d95" opacity="0.85">Redis / database</text><path d="M100.0,65.0 L100.0,290.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M340.0,65.0 L340.0,290.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M580.0,65.0 L580.0,290.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M100.0,95.0 L336.0,95.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="121.5" y="86.5" width="193.0" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="218.0" y="98.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">POST /login  email + password</text><path d="M340.0,125.0 L576.0,125.0" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#a3)"/><rect x="367.6" y="116.5" width="180.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="458.0" y="128.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#7c3aed">save  a8f3… → { userId: 7 }</text><path d="M340.0,160.0 L104.0,160.0" fill="none" stroke="#f97316" stroke-width="1.6" marker-end="url(#a2)"/><rect x="119.4" y="151.5" width="205.2" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="222.0" y="163.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#f97316">Set-Cookie: sid=a8f3…; HttpOnly</text><path d="M100.0,205.0 L336.0,205.0" fill="none" stroke="#087ea4" stroke-width="1.6" marker-end="url(#a1)"/><rect x="115.4" y="196.5" width="205.2" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="218.0" y="208.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#087ea4">GET /api/me   Cookie: sid=a8f3…</text><path d="M340.0,230.0 L576.0,230.0" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#a3)"/><rect x="410.3" y="221.5" width="95.4" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="458.0" y="233.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#7c3aed">look up a8f3…</text><path d="M576.0,252.0 L344.0,252.0" fill="none" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#a6)"/><rect x="412.3" y="243.5" width="95.4" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="460.0" y="255.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#475569">{ userId: 7 }</text><path d="M340.0,278.0 L104.0,278.0" fill="none" stroke="#10b981" stroke-width="1.6" marker-end="url(#a4)"/><rect x="131.6" y="269.5" width="180.8" height="17" rx="4" fill="#ffffff" opacity="0.95"/><text xml:space="preserve" x="222.0" y="281.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="600" fill="#10b981">200 { id: 7, name: &quot;Asha&quot; }</text></svg></div><figcaption>Login creates a session on the server and sends its id in a cookie. Later requests bring the id back, and the server looks the session up.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>express-session
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">session</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"express-session"</span><span class="p">);</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s2">"trust proxy"</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span><span class="w">           </span><span class="c1">// when hosted behind a proxy (Render, Railway, Nginx), so "secure" works</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">session</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"sid"</span><span class="p">,</span><span class="w">                        </span><span class="c1">// the cookie's name (don't reveal "connect.sid")</span>
+<span class="w">  </span><span class="nx">secret</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">SESSION_SECRET</span><span class="p">,</span><span class="w"> </span><span class="c1">// signs the cookie; a long random string</span>
+<span class="w">  </span><span class="nx">resave</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">                      </span><span class="c1">// don't save unchanged sessions</span>
+<span class="w">  </span><span class="nx">saveUninitialized</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">           </span><span class="c1">// don't create sessions for visitors who haven't logged in</span>
+<span class="w">  </span><span class="nx">cookie</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">httpOnly</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">secure</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">NODE_ENV</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"production"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">sameSite</span><span class="o">:</span><span class="w"> </span><span class="s2">"lax"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">maxAge</span><span class="o">:</span><span class="w"> </span><span class="mf">1000</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">24</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">7</span><span class="p">,</span><span class="w">  </span><span class="c1">// 7 days</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">}));</span>
+</code></pre></div>
+
+<p>Now every request has <code>req.session</code>, an object you can read and write. Anything you put in it is saved for the next request from the same browser.</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/visits"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">visits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">visits</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">visits</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">visits</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h2 id="cookies-and-sessions--login-and-logout-with-sessions">Login and logout with sessions</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">bcrypt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"bcrypt"</span><span class="p">);</span><span class="w">     </span><span class="c1">// station 25 explains hashing</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/auth/login"</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">valid</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">findByEmail</span><span class="p">(</span><span class="nx">email</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">compare</span><span class="p">(</span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">password_hash</span><span class="p">));</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Wrong email or password"</span><span class="p">,</span><span class="w"> </span><span class="mf">401</span><span class="p">);</span><span class="w">   </span><span class="c1">// same message for both: don't reveal which</span>
+
+<span class="w">  </span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">regenerate</span><span class="p">((</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">           </span><span class="c1">// new id at login: prevents "session fixation"</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">userId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">role</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/api/auth/me"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireSession</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">User</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">userId</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">user</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/auth/logout"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">destroy</span><span class="p">((</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">clearCookie</span><span class="p">(</span><span class="s2">"sid"</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">204</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">requireSession</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">req</span><span class="p">.</span><span class="nx">session</span><span class="p">.</span><span class="nx">userId</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">401</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s2">"Please log in"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="cookies-and-sessions--session-stores-where-sessions-live">Session stores: where sessions live</h2>
+<p>By default, express-session keeps sessions <strong>in memory</strong>. That's fine for learning, but:</p>
+<ul>
+<li>every restart logs <strong>everyone</strong> out,</li>
+<li>memory grows forever (it even warns you: "MemoryStore is not designed for a production environment"),</li>
+<li>with two servers, each has different sessions.</li>
+</ul>
+<p>Use a <strong>store</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Store</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redis (fastest, most common)</td>
+<td><code>connect-redis</code> + <code>redis</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>connect-pg-simple</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>express-mysql-session</code></td>
+</tr>
+</tbody>
+</table>
+<div class="hl"><pre><span></span><code><span class="c1">// Redis example</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">RedisStore</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"connect-redis"</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">require</span><span class="p">(</span><span class="s2">"redis"</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">redisClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createClient</span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">REDIS_URL</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">redisClient</span><span class="p">.</span><span class="nx">connect</span><span class="p">().</span><span class="k">catch</span><span class="p">(</span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">);</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">session</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">store</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">RedisStore</span><span class="p">({</span><span class="w"> </span><span class="nx">client</span><span class="o">:</span><span class="w"> </span><span class="nx">redisClient</span><span class="p">,</span><span class="w"> </span><span class="nx">prefix</span><span class="o">:</span><span class="w"> </span><span class="s2">"sess:"</span><span class="w"> </span><span class="p">}),</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"sid"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">secret</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">SESSION_SECRET</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">resave</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">saveUninitialized</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">cookie</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">httpOnly</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">secure</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">sameSite</span><span class="o">:</span><span class="w"> </span><span class="s2">"lax"</span><span class="p">,</span><span class="w"> </span><span class="nx">maxAge</span><span class="o">:</span><span class="w"> </span><span class="mf">7</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">24</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">3600</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000</span><span class="w"> </span><span class="p">},</span>
+<span class="p">}));</span>
+</code></pre></div>
+
+<h2 id="cookies-and-sessions--cookies-and-a-separate-frontend">Cookies and a separate frontend</h2>
+<p>If your React app runs on <code>http://localhost:5173</code> and the API on <code>http://localhost:3000</code>, the browser treats them as <strong>different origins</strong>:</p>
+<div class="hl"><pre><span></span><code><span class="c1">// server</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">cors</span><span class="p">({</span><span class="w"> </span><span class="nx">origin</span><span class="o">:</span><span class="w"> </span><span class="s2">"http://localhost:5173"</span><span class="p">,</span><span class="w"> </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}));</span><span class="w">   </span><span class="c1">// credentials: allow cookies</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="c1">// client</span>
+<span class="nx">fetch</span><span class="p">(</span><span class="s2">"http://localhost:3000/api/auth/me"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">credentials</span><span class="o">:</span><span class="w"> </span><span class="s2">"include"</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// send cookies</span>
+<span class="c1">// axios: axios.get(url, { withCredentials: true })</span>
+</code></pre></div>
+
+<p><code>localhost:5173</code> and <code>localhost:3000</code> count as the <strong>same site</strong>, so <code>sameSite: "lax"</code> works. If the frontend and API are on totally different domains in production, you need <code>sameSite: "none"</code> and <code>secure: true</code>, or (simpler) serve both from the same domain using a proxy (<code>app.example.com</code> and <code>app.example.com/api</code>).</p>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<ol>
+<li>Build <code>/api/visits</code> with express-session and watch the count persist while the server runs, then reset after a restart.</li>
+<li>Add a session store (connect-pg-simple or Redis) and see the count survive a restart.</li>
+<li>Build register, login, me and logout with sessions and bcrypt.</li>
+<li>Open DevTools → Application → Cookies and check that <code>sid</code> is HttpOnly. Try <code>document.cookie</code> in the console: it shouldn't appear.</li>
+</ol>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What does httpOnly do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Sends the cookie only over HTTP</button>
+<button class="opt" type="button" data-i="1">Prevents page JavaScript from reading the cookie</button>
+</div><p class="exp" hidden>It stops XSS attacks from stealing login cookies.</p></div>
+<div class="q" data-correct="1"><p class="qt">In a session setup, what's stored in the cookie?</p><div class="opts">
+<button class="opt" type="button" data-i="0">The user's name and role</button>
+<button class="opt" type="button" data-i="1">Only a random session id; the data stays on the server</button>
+</div><p class="exp" hidden>Like a coat-check ticket.</p></div>
+<div class="q" data-correct="1"><p class="qt">Why is the default MemoryStore bad in production?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It's slow</button>
+<button class="opt" type="button" data-i="1">Sessions vanish on restart, memory grows, and multiple servers don't share sessions</button>
+</div><p class="exp" hidden>Use Redis or a database store.</p></div>
+<div class="q" data-correct="1"><p class="qt">Your React app on another origin can't send the session cookie. What's missing?</p><div class="opts">
+<button class="opt" type="button" data-i="0">A new secret</button>
+<button class="opt" type="button" data-i="1">cors({ origin, credentials: true }) on the server and credentials: "include" in fetch</button>
+</div><p class="exp" hidden>Both sides must opt in to cookies across origins.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>HTTP is stateless; cookies are sent back automatically on every request.</li>
+<li>Login cookies: <code>httpOnly</code>, <code>secure</code> (production), <code>sameSite: "lax"</code>, a <code>maxAge</code>.</li>
+<li>Sessions keep data on the server; the cookie holds only a random id. <code>req.session.userId = user.id</code>.</li>
+<li>Regenerate the session at login, destroy it at logout. Use a Redis or database store in production.</li>
+<li>Cross-origin frontends need <code>cors({ credentials: true })</code> + <code>credentials: "include"</code>.</li>
+</ul>
+</div>

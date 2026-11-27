@@ -1,0 +1,233 @@
+<div class="box learn">
+<p class="box-t">In this chapter you&#x27;ll learn</p>
+<ul>
+<li>The modern JavaScript you'll see in every Express project</li>
+<li>Destructuring, spread, optional chaining and <code>??</code></li>
+<li>map, filter, find, reduce and sort: transforming lists of data</li>
+<li>JSON: turning objects into text and back</li>
+<li>Classes and errors: <code>throw</code>, <code>try/catch</code>, and custom error types</li>
+</ul>
+</div>
+<h2 id="javascript-for-the-backend--destructuring-unpacking-values">Destructuring: unpacking values</h2>
+<p>Destructuring pulls values out of an object or array into variables in one line.</p>
+<div class="box analogy">
+<p class="box-t">Think of unpacking a tiffin box</p>
+<p>Instead of "open the box, take out the roti, then take out the dal", you say "give me the roti and the dal" in one go.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">7</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s2">"Asha"</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"asha@example.com"</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s2">"admin"</span><span class="w"> </span><span class="p">};</span>
+
+<span class="c1">// Without destructuring</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">name1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">email1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">email</span><span class="p">;</span>
+
+<span class="c1">// With destructuring — same thing, one line</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">;</span>
+
+<span class="c1">// Rename while unpacking, and give a default</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">userRole</span><span class="p">,</span><span class="w"> </span><span class="nx">plan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"free"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">;</span><span class="w">   </span><span class="c1">// userRole = "admin", plan = "free"</span>
+
+<span class="c1">// Arrays: by position</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">first</span><span class="p">,</span><span class="w"> </span><span class="nx">second</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"gold"</span><span class="p">,</span><span class="w"> </span><span class="s2">"silver"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bronze"</span><span class="p">];</span><span class="w">   </span><span class="c1">// first = "gold"</span>
+</code></pre></div>
+
+<p>You'll see this in <strong>every</strong> Express route:</p>
+<div class="hl"><pre><span></span><code><span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s2">"/api/notes"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">;</span><span class="w">      </span><span class="c1">// pull fields out of the request body</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">;</span><span class="w">             </span><span class="c1">// pull :id out of the URL</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span><span class="w">        </span><span class="c1">// ?page=… with a default</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<h2 id="javascript-for-the-backend--spread-and-rest">Spread and rest: <code>...</code></h2>
+<div class="hl"><pre><span></span><code><span class="c1">// Spread: copy everything into a new object/array</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">defaults</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">theme</span><span class="o">:</span><span class="w"> </span><span class="s2">"light"</span><span class="p">,</span><span class="w"> </span><span class="nx">pageSize</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">settings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">defaults</span><span class="p">,</span><span class="w"> </span><span class="nx">pageSize</span><span class="o">:</span><span class="w"> </span><span class="mf">20</span><span class="w"> </span><span class="p">};</span><span class="w">   </span><span class="c1">// { theme: "light", pageSize: 20 } — later keys win</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="mf">4</span><span class="p">];</span><span class="w">                           </span><span class="c1">// [1, 2, 3, 4]</span>
+
+<span class="c1">// Rest: collect "everything else"</span>
+<span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">safeUser</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s2">"a@b.com"</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="o">:</span><span class="w"> </span><span class="s2">"hash"</span><span class="w"> </span><span class="p">};</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">safeUser</span><span class="p">);</span><span class="w">    </span><span class="c1">// { id: 1, email: "a@b.com" } — handy for removing secrets before sending a user!</span>
+</code></pre></div>
+
+<h2 id="javascript-for-the-backend--optional-chaining-and-nullish-coalescing">Optional chaining <code>?.</code> and nullish coalescing <code>??</code></h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">customer</span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">};</span>
+
+<span class="nx">order</span><span class="p">.</span><span class="nx">customer</span><span class="p">.</span><span class="nx">name</span><span class="p">;</span><span class="w">          </span><span class="c1">// ❌ crashes: Cannot read properties of null</span>
+<span class="nx">order</span><span class="p">.</span><span class="nx">customer</span><span class="o">?</span><span class="p">.</span><span class="nx">name</span><span class="p">;</span><span class="w">         </span><span class="c1">// ✅ undefined instead of a crash</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">limit</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">10</span><span class="p">;</span><span class="w">     </span><span class="c1">// use 10 only if limit is null or undefined</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">count</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">5</span><span class="p">);</span><span class="w">   </span><span class="c1">// 5  (|| replaces ANY falsy value, even 0)</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">count</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">5</span><span class="p">);</span><span class="w">   </span><span class="c1">// 0  (?? keeps 0 and "")</span>
+</code></pre></div>
+
+<h2 id="javascript-for-the-backend--array-methods-the-backend-developer-s-toolbox">Array methods: the backend developer's toolbox</h2>
+<p>Data from databases and APIs arrives as <strong>arrays of objects</strong>. These methods transform them. They <strong>don't change</strong> the original array; they return a new one.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">customer</span><span class="o">:</span><span class="w"> </span><span class="s2">"Asha"</span><span class="p">,</span><span class="w"> </span><span class="nx">total</span><span class="o">:</span><span class="w"> </span><span class="mf">1200</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"paid"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">customer</span><span class="o">:</span><span class="w"> </span><span class="s2">"Ravi"</span><span class="p">,</span><span class="w"> </span><span class="nx">total</span><span class="o">:</span><span class="w"> </span><span class="mf">300</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"pending"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="nx">customer</span><span class="o">:</span><span class="w"> </span><span class="s2">"Meera"</span><span class="p">,</span><span class="w"> </span><span class="nx">total</span><span class="o">:</span><span class="w"> </span><span class="mf">4500</span><span class="p">,</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s2">"paid"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">];</span>
+
+<span class="c1">// map: transform EVERY item → same number of items</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span><span class="w">                         </span><span class="c1">// [1, 2, 3]</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">summaries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">o</span><span class="p">.</span><span class="nx">customer</span><span class="si">}</span><span class="sb">: ₹</span><span class="si">${</span><span class="nx">o</span><span class="p">.</span><span class="nx">total</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+
+<span class="c1">// filter: keep only items that pass a test</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">paid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"paid"</span><span class="p">);</span><span class="w">      </span><span class="c1">// orders 1 and 3</span>
+
+<span class="c1">// find: the FIRST item that matches (or undefined)</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">order2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">2</span><span class="p">);</span>
+
+<span class="c1">// some / every: yes-or-no questions</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">anyPending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span><span class="p">.</span><span class="nx">some</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"pending"</span><span class="p">);</span><span class="w">   </span><span class="c1">// true</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">allPaid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span><span class="p">.</span><span class="nx">every</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"paid"</span><span class="p">);</span><span class="w">        </span><span class="c1">// false</span>
+
+<span class="c1">// reduce: boil a list down to one value</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">revenue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">paid</span><span class="p">.</span><span class="nx">reduce</span><span class="p">((</span><span class="nx">sum</span><span class="p">,</span><span class="w"> </span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">total</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span><span class="w">       </span><span class="c1">// 5700</span>
+
+<span class="c1">// sort: CHANGES the array, so copy first</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">biggestFirst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">orders</span><span class="p">].</span><span class="nx">sort</span><span class="p">((</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">y</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">y</span><span class="p">.</span><span class="nx">total</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">x</span><span class="p">.</span><span class="nx">total</span><span class="p">);</span>
+
+<span class="c1">// chain them</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">bigPaidCustomers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">orders</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"paid"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">total</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">1000</span><span class="p">)</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">o</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">o</span><span class="p">.</span><span class="nx">customer</span><span class="p">);</span><span class="w">                                        </span><span class="c1">// ["Asha", "Meera"]</span>
+</code></pre></div>
+
+<div class="box key">
+<p class="box-t">The three lines you&#x27;ll write constantly</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">added</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">items</span><span class="p">,</span><span class="w"> </span><span class="nx">newItem</span><span class="p">];</span><span class="w">                                        </span><span class="c1">// add</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">items</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">i</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span><span class="w">                         </span><span class="c1">// delete</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">items</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">i</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">i</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">changes</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">i</span><span class="p">));</span><span class="w">   </span><span class="c1">// update</span>
+</code></pre></div>
+
+</div>
+<h2 id="javascript-for-the-backend--objects-looping-and-checking">Objects: looping and checking</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">scores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">asha</span><span class="o">:</span><span class="w"> </span><span class="mf">90</span><span class="p">,</span><span class="w"> </span><span class="nx">ravi</span><span class="o">:</span><span class="w"> </span><span class="mf">72</span><span class="w"> </span><span class="p">};</span>
+
+<span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">scores</span><span class="p">);</span><span class="w">       </span><span class="c1">// ["asha", "ravi"]</span>
+<span class="nb">Object</span><span class="p">.</span><span class="nx">values</span><span class="p">(</span><span class="nx">scores</span><span class="p">);</span><span class="w">     </span><span class="c1">// [90, 72]</span>
+<span class="nb">Object</span><span class="p">.</span><span class="nx">entries</span><span class="p">(</span><span class="nx">scores</span><span class="p">);</span><span class="w">    </span><span class="c1">// [["asha", 90], ["ravi", 72]]</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">score</span><span class="p">]</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">entries</span><span class="p">(</span><span class="nx">scores</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">score</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="s2">"asha"</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">scores</span><span class="p">;</span><span class="w">          </span><span class="c1">// true — does this key exist?</span>
+</code></pre></div>
+
+<h2 id="javascript-for-the-backend--json-objects-text">JSON: objects ↔ text</h2>
+<p>Objects live in memory. To <strong>send</strong> them over the internet or <strong>save</strong> them to a file, you turn them into text: JSON.</p>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">note</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s2">"Buy milk"</span><span class="p">,</span><span class="w"> </span><span class="nx">done</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">};</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">note</span><span class="p">);</span><span class="w">          </span><span class="c1">// '{"id":1,"title":"Buy milk","done":false}'</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">pretty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">note</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">);</span><span class="w">   </span><span class="c1">// nicely indented</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">back</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">text</span><span class="p">);</span><span class="w">              </span><span class="c1">// text → object again</span>
+</code></pre></div>
+
+<div class="box warn">
+<p class="box-t">JSON.parse can crash</p>
+<p><code>JSON.parse("not json")</code> throws an error. When parsing anything that came from outside (a file, a request), wrap it in <code>try/catch</code>. Express's <code>express.json()</code> middleware does this for request bodies.</p>
+</div>
+<h2 id="javascript-for-the-backend--classes-blueprints-for-objects">Classes: blueprints for objects</h2>
+<p>A <strong>class</strong> is a blueprint. You'll mostly see them for <strong>custom errors</strong> in backends.</p>
+<div class="hl"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">Product</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">price</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">name</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">price</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">priceWithTax</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">price</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1.18</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">pen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Product</span><span class="p">(</span><span class="s2">"Pen"</span><span class="p">,</span><span class="w"> </span><span class="mf">10</span><span class="p">);</span>
+<span class="nx">pen</span><span class="p">.</span><span class="nx">priceWithTax</span><span class="p">();</span><span class="w">   </span><span class="c1">// 12</span>
+</code></pre></div>
+
+<h2 id="javascript-for-the-backend--errors-throw-try-and-catch">Errors: throw, try and catch</h2>
+<p>When something goes wrong, code <strong>throws</strong> an error. If nobody <strong>catches</strong> it, the program crashes.</p>
+<div class="hl"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">withdraw</span><span class="p">(</span><span class="nx">balance</span><span class="p">,</span><span class="w"> </span><span class="nx">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">balance</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"Insufficient balance"</span><span class="p">);</span><span class="w">     </span><span class="c1">// stop here and report a problem</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">balance</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">amount</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">newBalance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">withdraw</span><span class="p">(</span><span class="mf">500</span><span class="p">,</span><span class="w"> </span><span class="mf">800</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">newBalance</span><span class="p">);</span><span class="w">                       </span><span class="c1">// skipped, because the line above threw</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Something went wrong:"</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">);</span><span class="w">   </span><span class="c1">// "Insufficient balance"</span>
+<span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Runs no matter what"</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="javascript-for-the-backend--a-custom-error-class-used-in-almost-every-express-app">A custom error class (used in almost every Express app)</h3>
+<div class="hl"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">AppError</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="ne">Error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="nx">message</span><span class="p">,</span><span class="w"> </span><span class="nx">statusCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">400</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">super</span><span class="p">(</span><span class="nx">message</span><span class="p">);</span><span class="w">                 </span><span class="c1">// sets this.message</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">statusCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">statusCode</span><span class="p">;</span><span class="w">   </span><span class="c1">// e.g. 404 for "not found"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AppError</span><span class="p">(</span><span class="s2">"Note not found"</span><span class="p">,</span><span class="w"> </span><span class="mf">404</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Later, one central "error handler" will turn these into proper HTTP responses (station 15).</p>
+<h2 id="javascript-for-the-backend--dates">Dates</h2>
+<div class="hl"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">();</span>
+<span class="nx">now</span><span class="p">.</span><span class="nx">toISOString</span><span class="p">();</span><span class="w">             </span><span class="c1">// "2026-11-27T03:15:00.000Z" — the format to store and send</span>
+<span class="nx">now</span><span class="p">.</span><span class="nx">getFullYear</span><span class="p">();</span><span class="w">             </span><span class="c1">// 2026</span>
+<span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="s2">"2026-12-25"</span><span class="p">).</span><span class="nx">getTime</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span><span class="w">   </span><span class="c1">// milliseconds until Christmas</span>
+</code></pre></div>
+
+<div class="box tip">
+<p class="box-t">Store dates in UTC</p>
+<p>Save and send dates as ISO strings in UTC (<code>toISOString()</code>). Convert to the user's local time only when <strong>showing</strong> them.</p>
+</div>
+<div class="box try">
+<p class="box-t">Try it yourself</p>
+<p>Using the <code>orders</code> array above, write code that:
+1. Prints the total revenue from paid orders.
+2. Creates a new array of <code>{ customer, total }</code> for orders over ₹1000, sorted biggest first.
+3. Removes the <code>status</code> field from every order using destructuring and rest.
+4. Turns the result into pretty JSON and prints it.</p>
+</div>
+<div class="quiz"><p class="quiz-h">Quick quiz</p>
+<div class="q" data-correct="1"><p class="qt">What does <code>const { password, ...rest } = user</code> give you in <code>rest</code>?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Only the password</button>
+<button class="opt" type="button" data-i="1">Every property of user except password</button>
+<button class="opt" type="button" data-i="2">An error</button>
+</div><p class="exp" hidden>Rest collects "everything else": perfect for removing secrets before sending a user.</p></div>
+<div class="q" data-correct="1"><p class="qt">Which method returns the first matching item?</p><div class="opts">
+<button class="opt" type="button" data-i="0">filter</button>
+<button class="opt" type="button" data-i="1">find</button>
+<button class="opt" type="button" data-i="2">map</button>
+</div><p class="exp" hidden>find returns one item (or undefined); filter always returns an array.</p></div>
+<div class="q" data-correct="1"><p class="qt">What does JSON.stringify do?</p><div class="opts">
+<button class="opt" type="button" data-i="0">Checks if JSON is valid</button>
+<button class="opt" type="button" data-i="1">Turns a JavaScript value into JSON text</button>
+<button class="opt" type="button" data-i="2">Turns JSON text into an object</button>
+</div><p class="exp" hidden>stringify: object → text. parse: text → object.</p></div>
+<div class="q" data-correct="1"><p class="qt">What happens to code after a <code>throw</code> inside a try block?</p><div class="opts">
+<button class="opt" type="button" data-i="0">It runs normally</button>
+<button class="opt" type="button" data-i="1">It's skipped; execution jumps to catch</button>
+</div><p class="exp" hidden>throw stops the current flow and hands control to the nearest catch.</p></div>
+</div>
+
+<div class="box remember">
+<p class="box-t">Remember</p>
+<ul>
+<li>Destructuring unpacks values: <code>const { title } = req.body</code>.</li>
+<li>Spread copies (<code>{ ...obj }</code>); rest collects the remainder (great for removing <code>password</code>).</li>
+<li><code>?.</code> avoids crashes on missing values; <code>??</code> gives defaults only for null/undefined.</li>
+<li>map, filter, find, reduce, sort transform arrays of objects (copy before sort).</li>
+<li>JSON.stringify / JSON.parse convert between objects and text.</li>
+<li><code>throw</code> reports errors; <code>try/catch</code> handles them; custom error classes carry a status code.</li>
+</ul>
+</div>
