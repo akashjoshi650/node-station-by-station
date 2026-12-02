@@ -162,7 +162,7 @@ open(idx, "w", encoding="utf-8").write(page)
 
 webmanifest = {
     "name": COURSE["title"], "short_name": COURSE["short_name"], "description": COURSE["description"],
-    "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+    "id": "/node-station-by-station/", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
     "background_color": "#ffffff", "theme_color": "#0e1116", "categories": ["education", "developer"], "lang": "en",
     "icons": [
         {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
